@@ -77,7 +77,9 @@ body {
   position: absolute;
   left: 0;
   bottom: calc(100% + 8px);
-  width: min(300px, calc(100vw - 24px));
+  /* As wide as the longest credit line, never wider than the screen. */
+  width: max-content;
+  max-width: calc(100vw - 24px);
   padding: 10px 12px;
   border: 2px solid #fff;
   border-radius: 12px;
@@ -108,6 +110,9 @@ body {
   color: #fff;
 }
 .sky-credit-legal {
+  /* Wraps to the width the lines above set, instead of stretching the box. */
+  width: 0;
+  min-width: 100%;
   font-size: 9.5px;
   color: rgba(255, 255, 255, 0.65);
 }
