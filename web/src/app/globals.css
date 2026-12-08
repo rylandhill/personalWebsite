@@ -30,21 +30,101 @@ body {
 
 /* ---------- Sky scene ---------- */
 
-/* Space reserved at the bottom for the footage credit (only when it is rendered). */
+/* Space reserved at the bottom on phones for the credits button (desktop has it top-left). */
 .sky-root {
   --sky-foot: 0px;
 }
-.sky-root:has(.sky-credit) {
-  --sky-foot: 42px;
-}
-@media (min-width: 1024px) {
+@media (max-width: 639px) {
   .sky-root:has(.sky-credit) {
-    --sky-foot: 22px;
+    --sky-foot: 44px;
   }
 }
+/* Credits: a small "i" button with a popover. */
 .sky-credit {
-  background: linear-gradient(rgba(8, 16, 32, 0), rgba(8, 16, 32, 0.55));
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  left: 12px;
+  bottom: 12px;
+}
+@media (min-width: 640px) {
+  .sky-credit {
+    top: 20px;
+    left: 20px;
+    bottom: auto;
+  }
+}
+.sky-credit-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: rgba(12, 22, 40, 0.5);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sky-credit-btn:hover,
+.sky-credit-btn:focus-visible,
+.sky-credit[data-open] .sky-credit-btn {
+  background: #fff;
+  color: rgb(12 22 40);
+  outline: none;
+}
+.sky-credit-pop {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: min(300px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: rgba(12, 22, 40, 0.82);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  line-height: 1.45;
+  display: grid;
+  gap: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
+}
+@media (min-width: 640px) {
+  .sky-credit-pop {
+    top: calc(100% + 8px);
+    bottom: auto;
+    transform: translateY(-4px);
+  }
+}
+.sky-credit-pop a {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+  text-underline-offset: 2px;
+}
+.sky-credit-pop a:hover {
+  color: #fff;
+}
+.sky-credit-legal {
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.65);
+}
+@media (hover: hover) {
+  .sky-credit:hover .sky-credit-pop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s;
+  }
+}
+.sky-credit:focus-within .sky-credit-pop,
+.sky-credit[data-open] .sky-credit-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s;
 }
 /* Section list: one solid rounded box. Desktop: a column in the top-right, bottom-to-top in
    the same order as the clouds (About at the bottom). Phones: one row along the top. */
@@ -283,5 +363,19 @@ body {
   .sky-panel,
   .sky-panel[data-open="true"] {
     transition: opacity 0.2s linear, visibility 0s;
+  }
+}
+/* Invisible bridge over the gap so the popover stays open while the mouse crosses to it. */
+.sky-credit-pop::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 10px;
+  bottom: -10px;
+}
+@media (min-width: 640px) {
+  .sky-credit-pop::before {
+    top: -10px;
+    bottom: auto;
   }
 }

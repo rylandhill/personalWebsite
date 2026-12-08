@@ -131,16 +131,55 @@ const Shade = memo(function Shade() {
 });
 
 /**
- * Required by Mojang's usage guidelines whenever Minecraft footage is shown. Rendered by the
- * sky on top of every layer (see SkyScene), so clouds and panels never cover it.
+ * Credits behind a small "i" button (top-left on desktop, bottom-left on phones): the Mojang
+ * disclaimer for the Minecraft footage, the Arnis credit and the OpenStreetMap attribution.
+ * Hover or keyboard focus shows it on desktop; a tap toggles it on touch screens. Rendered by
+ * the sky on top of every layer (see SkyScene), so clouds and panels never cover it.
  */
 export const FootageCredit = memo(function FootageCredit() {
+  const [open, setOpen] = useState(false);
   if (!usesMinecraftFootage) return null;
   return (
-    <p className="sky-credit pointer-events-none fixed inset-x-0 bottom-0 z-[60] px-3 pt-3 pb-1 text-center text-[9px] leading-tight text-white/85 sm:text-[10px]">
-      City footage and cloud shapes from Minecraft. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR
-      ASSOCIATED WITH MOJANG OR MICROSOFT. Map data © OpenStreetMap contributors.
-    </p>
+    <div
+      className="sky-credit fixed z-[60]"
+      data-open={open ? "true" : undefined}
+      onMouseLeave={() => setOpen(false)}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    >
+      <button
+        type="button"
+        className="sky-credit-btn"
+        aria-label="Credits"
+        aria-expanded={open}
+        aria-controls="sky-credit-text"
+        onClick={() => setOpen((o) => !o)}
+        onBlur={(e) => {
+          if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) setOpen(false);
+        }}
+      >
+        i
+      </button>
+      <div id="sky-credit-text" role="note" className="sky-credit-pop">
+        <p>City footage and cloud shapes from Minecraft.</p>
+        <p>
+          Cities generated with{" "}
+          <a href="https://github.com/louis-e/arnis" target="_blank" rel="noopener noreferrer">
+            Arnis
+          </a>{" "}
+          by <span className="whitespace-nowrap">louis-e</span>.
+        </p>
+        <p>
+          Map data ©{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            OpenStreetMap
+          </a>{" "}
+          contributors.
+        </p>
+        <p className="sky-credit-legal">
+          NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+        </p>
+      </div>
+    </div>
   );
 });
 
