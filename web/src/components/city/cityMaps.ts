@@ -25,7 +25,7 @@ export type CityMap = {
 const CITIES: Record<CityId, CityMap> = {
   toronto: {
     id: "toronto",
-    label: "Toronto",
+    label: "Toronto, ON",
     kind: "urban",
     land: "#7d8078",
     road: "#5b5d5f",
@@ -36,7 +36,7 @@ const CITIES: Record<CityId, CityMap> = {
   },
   "west-vancouver": {
     id: "west-vancouver",
-    label: "West Vancouver",
+    label: "West Vancouver, BC",
     kind: "urban",
     land: "#6f8a5a",
     road: "#5f6264",
@@ -47,7 +47,7 @@ const CITIES: Record<CityId, CityMap> = {
   },
   waterloo: {
     id: "waterloo",
-    label: "Waterloo",
+    label: "Waterloo, ON",
     kind: "suburban",
     land: "#78a453",
     road: "#6c6c6a",
@@ -57,7 +57,7 @@ const CITIES: Record<CityId, CityMap> = {
   },
   carmel: {
     id: "carmel",
-    label: "Carmel",
+    label: "Carmel, IN",
     kind: "suburban",
     land: "#83ad5a",
     road: "#727270",
@@ -67,7 +67,7 @@ const CITIES: Record<CityId, CityMap> = {
   },
   collingwood: {
     id: "collingwood",
-    label: "Collingwood",
+    label: "Collingwood, ON",
     kind: "rural",
     land: "#6f9e4c",
     road: "#7a7468",
