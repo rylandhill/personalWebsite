@@ -34,7 +34,17 @@ export const clouds: CloudNode[] = [
         id: "hobbies",
         title: "Hobbies",
         icon: "heart",
-        blocks: [{ type: "heading", text: "Hobbies", level: 1 }],
+        blocks: [
+          { type: "text", text: "As much fun as co-op search is, that can't be all I do." },
+          {
+            type: "list",
+            items: [
+              "You'll find me skiing at the Blue Mountains this winter if we actually get some snow",
+              "Lifelong Pokémon nerd",
+              "Vibecoding mini projects (then forgetting about them the next day, half of my projects folder is just a graveyard)",
+            ],
+          },
+        ],
       },
     ],
   },
