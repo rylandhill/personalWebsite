@@ -30,6 +30,7 @@ export type Topic = {
   id: string;              // url-safe, unique within its section; the hash becomes #section/topic
   title: string;           // label shown on the small cloud and as the panel title
   icon?: IconName;
+  shape?: number;          // pick a different cloud outline (any number; preview at /dev/clouds)
   blocks: Block[];
 };
 

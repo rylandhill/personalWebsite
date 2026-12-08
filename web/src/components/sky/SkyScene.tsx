@@ -24,6 +24,7 @@ import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
 import { EdgeClouds } from "./EdgeClouds";
 import { HideToggle } from "./HideToggle";
+import { SAT_ART, SAT_CORE, topicSeed } from "./topicLook";
 
 /*
  * How the sky works
@@ -70,6 +71,7 @@ const TOPIC_ART = 1.4;
 // ...and fills the middle of its shape solid so the label never sits over a notch.
 const SECTION_CORE: [number, number] = [0.62, 0.3];
 
+
 type Vec = { x: number; y: number };
 
 type Metrics = {
@@ -102,7 +104,7 @@ function measure(): Metrics {
       focusScale: Math.min(1.15, (vw - 24) / CLOUD_W),
       farScale: 0.62,
       secScale: Math.min(1.05, (vw - 24) / (CLOUD_W * TOPIC_ART)),
-      satScale: Math.min(0.56, (vw / 2 - 20) / CLOUD_W),
+      satScale: Math.min(0.56, (vw / 2 - 20) / (CLOUD_W * SAT_ART)),
     };
   }
   // The focused cloud frames the panel (see .sky-panel in globals.css for its size).
@@ -127,11 +129,26 @@ function measure(): Metrics {
  *   Desktop: alternating left / right of the section, stacked in columns.
  *   Mobile: a two-column grid under the section (which sits near the top of the screen).
  */
+/** Box scale of the topic clouds of a section with n topics: shrinks so they all fit. */
+function satScaleFor(n: number, m: Metrics): number {
+  const sec = m.secScale * TOPIC_ART;
+  const rows = Math.ceil(n / 2); // two columns either way
+  const gap = m.mobile ? 18 : 30;
+  const avail = m.mobile
+    ? m.vh - m.ay - (CLOUD_H * sec) / 2 - 22 - 56 // below the section, above the credits row
+    : m.vh - 80;
+  const byHeight = (avail - (rows - 1) * gap) / rows / (CLOUD_H * SAT_ART);
+  // Desktop: the outer edge of a side column stays on screen.
+  const byWidth = m.mobile ? Infinity : (m.vw / 2 - 60 - (CLOUD_W / 2) * sec) / (CLOUD_W * SAT_ART);
+  return Math.max(0.3, Math.min(m.satScale, byHeight, byWidth));
+}
+
 function satOffset(i: number, n: number, m: Metrics): Vec {
   const sec = m.secScale * TOPIC_ART; // drawn size of the focused section cloud
   const secH = CLOUD_H * sec;
-  const satW = CLOUD_W * m.satScale;
-  const satH = CLOUD_H * m.satScale;
+  const sat = satScaleFor(n, m) * SAT_ART; // drawn size of a topic cloud
+  const satW = CLOUD_W * sat;
+  const satH = CLOUD_H * sat;
   if (m.mobile) {
     const row = Math.floor(i / 2);
     const alone = n % 2 === 1 && i === n - 1;
@@ -142,8 +159,8 @@ function satOffset(i: number, n: number, m: Metrics): Vec {
   const side = i % 2 === 0 ? -1 : 1;
   const perSide = side < 0 ? Math.ceil(n / 2) : Math.floor(n / 2);
   const row = Math.floor(i / 2);
-  const dx = side * ((CLOUD_W / 2) * (sec + m.satScale) + 48);
-  const dy = (row - (perSide - 1) / 2) * (satH + 40);
+  const dx = side * ((CLOUD_W / 2) * (sec + sat) + 48);
+  const dy = (row - (perSide - 1) / 2) * (satH + 30);
   return { x: dx / m.sx, y: dy / m.sy };
 }
 
@@ -286,6 +303,7 @@ export function SkyScene({
   const artEls = useRef(new Map<string, HTMLElement>());
   const satEls = useRef(new Map<string, HTMLElement>());
   const satLabelEls = useRef(new Map<string, HTMLElement>());
+  const satArtEls = useRef(new Map<string, HTMLElement>());
   const lowEls = useRef<(HTMLElement | null)[]>([]);
   const highWrap = useRef<HTMLDivElement>(null);
   const edgeWrap = useRef<HTMLDivElement>(null);
@@ -503,12 +521,15 @@ export function SkyScene({
           const el = satEls.current.get(key);
           if (!el) return;
           const o = satOffset(i, topics.length, m);
+          const sat = satScaleFor(topics.length, m);
           const dx = p.ux + o.x - e.cam.x;
           const dy = p.uy + o.y - e.cam.y;
           const d = Math.hypot(dx, dy);
           const near = ends(key) ? clamp(1 - d / 0.6, 0, 1) : 0;
           const nearE = near * near * (3 - 2 * near);
-          const s = (m.satScale + (m.focusScale - m.satScale) * nearE) * z;
+          const s = (sat + (m.focusScale - sat) * nearE) * z;
+          const art = satArtEls.current.get(key);
+          if (art) art.style.transform = `scale(${(SAT_ART + (1 - SAT_ART) * nearE).toFixed(3)})`;
           const x = m.ax + dx * m.sx * z - CLOUD_W / 2;
           const y = m.ay + dy * m.sy * z - CLOUD_H / 2;
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
@@ -759,11 +780,22 @@ export function SkyScene({
                     style={{ animationDuration: `${6 + (i % 3) * 1.1}s`, animationDelay: `${-i * 2.3}s` }}
                   >
                     <div className="sky-cloud-art absolute inset-0">
-                      <BlockCloud seed={key} cols={COLS} rows={ROWS} cell={CELL} solid fill={0.68} shadow={1.1} />
+                      <div ref={setRef(satArtEls, key)} className="absolute inset-0" style={{ transform: `scale(${SAT_ART})` }}>
+                        <BlockCloud
+                          seed={topicSeed(key, t.shape)}
+                          cols={COLS}
+                          rows={ROWS}
+                          cell={CELL}
+                          solid
+                          fill={0.68}
+                          shadow={1.1}
+                          core={SAT_CORE}
+                        />
+                      </div>
                     </div>
                     <div
                       ref={setRef(satLabelEls, key)}
-                      className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-center gap-3 text-[30px] font-bold text-slate-800"
+                      className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-center gap-3 text-center text-[30px] leading-tight font-bold text-balance text-slate-800"
                     >
                       {t.icon ? (
                         <span className="flex h-11 w-11 items-center justify-center bg-sky-600 text-white shadow-[3px_3px_0_rgba(15,40,80,0.35)]">

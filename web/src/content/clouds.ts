@@ -32,6 +32,7 @@ export const clouds: CloudNode[] = [
       {
         id: "hobbies",
         title: "Hobbies",
+        shape: 5,
         blocks: [
           { type: "text", text: "As much fun as co-op search is, that can't be all I do!" },
           {
@@ -52,11 +53,22 @@ export const clouds: CloudNode[] = [
     icon: "code",
     city: "toronto",
     next: ["experience"],
-    blocks: [
-      { type: "heading", text: "Projects", level: 1 },
-      { type: "heading", text: "Project One", level: 2 },
-      { type: "heading", text: "Project Two", level: 2 },
-      { type: "heading", text: "Project Three", level: 2 },
+    topics: [
+      { id: "website", title: "This Website", shape: 6, blocks: [] },
+      { id: "nunki", title: "Nunki", blocks: [] },
+      { id: "td-geospace", title: "TD Geospace", blocks: [] },
+      { id: "skyblock-optimizer", title: "Skyblock Optimizer", blocks: [] },
+      {
+        id: "github",
+        title: "More on GitHub",
+        blocks: [
+          {
+            type: "text",
+            text: "These are the ones I'm most proud of, there's plenty of other random things I've made that you can find on my GitHub!",
+          },
+          { type: "links", links: [{ label: "github.com/rylandhill", href: "https://github.com/rylandhill", icon: "github" }] },
+        ],
+      },
     ],
   },
   {
