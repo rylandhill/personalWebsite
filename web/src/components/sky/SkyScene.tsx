@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { CloudNode } from "@/content/types";
 import { CityBackdrop, FootageCredit } from "@/components/city/CityBackdrop";
+import { getCity } from "@/components/city/cityMaps";
 import { buildGraph, nextOf, prevOf, type SkyGraph } from "./graph";
 import { getHash, pushHash, useHash, useReducedMotion } from "./hashStore";
 import { createFrameStore, type FrameStore } from "./frameStore";
@@ -69,6 +70,10 @@ type Metrics = {
   ay: number;
   focusScale: number;
   farScale: number;
+  /** Scale of a focused section cloud that has topics (it shows just its title). */
+  secScale: number;
+  /** Scale of an unfocused topic cloud. */
+  satScale: number;
   mobile: boolean;
 };
 
@@ -85,6 +90,8 @@ function measure(): Metrics {
       ay: vh * 0.155,
       focusScale: Math.min(1.15, (vw - 24) / CLOUD_W),
       farScale: 0.62,
+      secScale: Math.min(1.05, (vw - 48) / CLOUD_W),
+      satScale: Math.min(0.56, (vw / 2 - 20) / CLOUD_W),
     };
   }
   // The focused cloud frames the panel (see .sky-panel in globals.css for its size).
@@ -98,8 +105,67 @@ function measure(): Metrics {
     ay: vh / 2,
     focusScale: Math.max((panelW / CLOUD_W) * 1.3, (panelH / CLOUD_H) * 1.14),
     farScale: 0.66,
+    secScale: clamp((vw * 0.36) / CLOUD_W, 1, 1.6),
+    satScale: 0.62,
   };
 }
+
+/*
+ * Topic clouds ring their section's cloud. Offsets are worked out in px from the current
+ * metrics (so they never overlap the section cloud) and returned in layout units.
+ *   Desktop: alternating left / right of the section, stacked in columns.
+ *   Mobile: a two-column grid under the section (which sits near the top of the screen).
+ */
+function satOffset(i: number, n: number, m: Metrics): Vec {
+  const secH = CLOUD_H * m.secScale;
+  const satW = CLOUD_W * m.satScale;
+  const satH = CLOUD_H * m.satScale;
+  if (m.mobile) {
+    const row = Math.floor(i / 2);
+    const alone = n % 2 === 1 && i === n - 1;
+    const dx = alone ? 0 : (i % 2 === 0 ? -1 : 1) * (satW / 2 + 10);
+    const dy = secH / 2 + 22 + satH / 2 + row * (satH + 22);
+    return { x: dx / m.sx, y: dy / m.sy };
+  }
+  const side = i % 2 === 0 ? -1 : 1;
+  const perSide = side < 0 ? Math.ceil(n / 2) : Math.floor(n / 2);
+  const row = Math.floor(i / 2);
+  const dx = side * ((CLOUD_W / 2) * (m.secScale + m.satScale) + 48);
+  const dy = (row - (perSide - 1) / 2) * (satH + 40);
+  return { x: dx / m.sx, y: dy / m.sy };
+}
+
+/** A hash ("about" or "about/bio") as a valid key, or null. */
+function parseKey(g: SkyGraph, hash: string): string | null {
+  const [sec, topic] = hash.split("/");
+  const p = g.byId.get(sec);
+  if (!p) return null;
+  if (topic && p.node.topics?.some((t) => t.id === topic)) return `${sec}/${topic}`;
+  return sec;
+}
+
+/** Layout position of a key: a section, or one of its topics. */
+function keyPos(g: SkyGraph, key: string, m: Metrics): Vec | null {
+  const [sec, topic] = key.split("/");
+  const p = g.byId.get(sec);
+  if (!p) return null;
+  if (!topic) return { x: p.ux, y: p.uy };
+  const topics = p.node.topics ?? [];
+  const i = topics.findIndex((t) => t.id === topic);
+  if (i < 0) return { x: p.ux, y: p.uy };
+  const o = satOffset(i, topics.length, m);
+  return { x: p.ux + o.x, y: p.uy + o.y };
+}
+
+/** Ref callback that files an element under `key` in a ref'd Map (removed on unmount). */
+function setRef(map: RefObject<Map<string, HTMLElement>>, key: string) {
+  return (el: HTMLElement | null) => {
+    if (el) map.current.set(key, el);
+    else map.current.delete(key);
+  };
+}
+
+const hasTopics = (n: CloudNode) => (n.topics?.length ?? 0) > 0;
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -109,10 +175,10 @@ type Engine = {
   init: boolean;
   cam: Vec;
   from: Vec;
-  to: Vec;
-  toId: string;
+  /** Target key: a section id, or "section/topic". Its position is re-read every frame. */
+  toKey: string;
   /** The cloud the current hop left from (nearest to the camera when it started). */
-  fromId: string;
+  fromKey: string;
   t0: number;
   dur: number;
   travelling: boolean;
@@ -120,6 +186,10 @@ type Engine = {
   progress: number;
   /** 1 at rest, dips below 1 mid-hop (the camera rises). */
   zoom: number;
+  /** How far the camera rises on this hop (less for a hop within one section). */
+  dip: number;
+  /** Topic-cloud visibility per section, eased 0..1. */
+  satVis: Map<string, number>;
   wind: number; // seconds of wind accumulated
   dirty: boolean;
   m: Metrics | null;
@@ -158,31 +228,37 @@ const extent = (list: Ambient[]) => ({
 const LOW_EXT = extent(lowClouds);
 const HIGH_EXT = extent(highClouds);
 
+
 export function SkyScene({
   clouds,
   contents,
 }: {
   clouds: CloudNode[];
-  /** Rendered panel content per cloud id (server-rendered <CloudContent blocks/>). */
+  /** Rendered panel content per key: section id, or "section/topic" (server-rendered). */
   contents: Record<string, ReactNode>;
 }) {
   const graph = useMemo(() => buildGraph(clouds), [clouds]);
   const hash = useHash();
   const reduced = useReducedMotion();
-  const focusedId = graph.byId.has(hash) ? hash : graph.order[0];
+  // The hash is "section" or "section/topic".
+  const focusKey = parseKey(graph, hash) ?? graph.order[0];
+  const focusedId = focusKey.split("/")[0];
   const focused = graph.byId.get(focusedId)!;
+  const topic = focusKey.includes("/")
+    ? focused.node.topics!.find((t) => t.id === focusKey.split("/")[1])!
+    : null;
 
-  const [arrivedId, setArrivedId] = useState<string | null>(null);
-  // The cloud whose content the panel shows: the last one landed on. Unlike arrivedId it is
+  const [arrivedKey, setArrivedKey] = useState<string | null>(null);
+  // The key whose content the panel shows: the last one landed on. Unlike arrivedKey it is
   // not cleared when a new hop starts, so the closing panel fades out with its own content.
-  const [shownId, setShownId] = useState<string | null>(null);
+  const [shownKey, setShownKey] = useState<string | null>(null);
   // A new target (click, keys, or browser Back/Forward mid-flight) cancels any earlier arrival:
   // otherwise going back to the cloud you just left re-opens its panel at once while the
   // camera is still flying there, and the cloud shows twice until the two meet.
-  const [targetId, setTargetId] = useState(focusedId);
-  if (targetId !== focusedId) {
-    setTargetId(focusedId);
-    setArrivedId(null);
+  const [targetKey, setTargetKey] = useState(focusKey);
+  if (targetKey !== focusKey) {
+    setTargetKey(focusKey);
+    setArrivedKey(null);
   }
   const [store] = useState<FrameStore>(() =>
     createFrameStore({ city: focused.node.city, drift: { x: 0, y: 0 }, progress: 1 }),
@@ -191,6 +267,9 @@ export function SkyScene({
   const rootRef = useRef<HTMLDivElement>(null);
   const cloudEls = useRef(new Map<string, HTMLElement>());
   const labelEls = useRef(new Map<string, HTMLElement>());
+  const extraEls = useRef(new Map<string, HTMLElement>());
+  const satEls = useRef(new Map<string, HTMLElement>());
+  const satLabelEls = useRef(new Map<string, HTMLElement>());
   const lowEls = useRef<(HTMLElement | null)[]>([]);
   const highEls = useRef<(HTMLElement | null)[]>([]);
   const [cameFrom, setCameFrom] = useState<string | null>(null);
@@ -200,15 +279,16 @@ export function SkyScene({
     init: false,
     cam: { x: 0, y: 0 },
     from: { x: 0, y: 0 },
-    to: { x: 0, y: 0 },
-    toId: focusedId,
-    fromId: focusedId,
+    toKey: focusKey,
+    fromKey: focusKey,
     t0: 0,
     dur: 0,
     travelling: false,
     arrivedFired: false,
     progress: 1,
     zoom: 1,
+    dip: 0.14,
+    satVis: new Map(),
     wind: 0,
     dirty: true,
     m: null,
@@ -226,49 +306,56 @@ export function SkyScene({
   useLayoutEffect(() => {
     const e = engine.current;
     const g = graphRef.current;
-    let id = focusedId;
+    const m = (e.m ??= measure());
+    let key = focusKey;
     if (!e.init) {
       // First mount: honour a deep link immediately (the hash store reports "" during hydration).
-      const h = getHash();
-      if (g.byId.has(h)) id = h;
+      key = parseKey(g, getHash()) ?? key;
     }
-    const p = g.byId.get(id)!;
-    const target = { x: p.ux, y: p.uy };
+    const target = keyPos(g, key, m)!;
     const dist = Math.hypot(target.x - e.cam.x, target.y - e.cam.y);
-    e.toId = id;
-    e.to = target;
+    const sameSection = key.split("/")[0] === e.toKey.split("/")[0];
+    e.toKey = key;
     e.dirty = true;
     if (!e.init || reducedRef.current || (dist < 1e-3 && !e.travelling)) {
       e.init = true;
       e.cam = { ...target };
+      e.fromKey = key;
       e.travelling = false;
       e.arrivedFired = false; // the loop fires arrival on the next frame
       e.progress = 1;
       e.zoom = 1;
     } else {
       e.from = { ...e.cam };
-      let nearest = e.toId;
+      // The hop leaves from whichever cloud (section or topic) is nearest the camera.
+      let nearest = key;
       let best = Infinity;
       for (const q of g.placed) {
-        const d = Math.hypot(q.ux - e.cam.x, q.uy - e.cam.y);
-        if (d < best) {
-          best = d;
-          nearest = q.node.id;
+        const keys = [q.node.id, ...(q.node.topics ?? []).map((t) => `${q.node.id}/${t.id}`)];
+        for (const k of keys) {
+          const pos = keyPos(g, k, m)!;
+          const d = Math.hypot(pos.x - e.cam.x, pos.y - e.cam.y);
+          if (d < best) {
+            best = d;
+            nearest = k;
+          }
         }
       }
-      e.fromId = nearest;
+      e.fromKey = nearest;
       e.t0 = performance.now();
-      e.dur = clamp(1500 + dist * 420, 1500, 2600);
+      e.dur = sameSection ? 1300 : clamp(1500 + dist * 420, 1500, 2600);
+      e.dip = sameSection ? 0.05 : 0.14;
       e.travelling = true;
       e.arrivedFired = false;
       e.progress = 0;
     }
-    store.set({ city: p.node.city, drift: store.get().drift, progress: e.progress });
-  }, [focusedId, store]);
+    const sec = g.byId.get(key.split("/")[0])!;
+    store.set({ city: sec.node.city, drift: store.get().drift, progress: e.progress });
+  }, [focusKey, store]);
 
-  const onArrive = useEffectEvent((id: string) => {
-    setArrivedId(id);
-    setShownId(id);
+  const onArrive = useEffectEvent((key: string) => {
+    setArrivedKey(key);
+    setShownKey(key);
   });
 
   // The animation loop.
@@ -287,30 +374,33 @@ export function SkyScene({
       const dt = e.last ? Math.min(0.05, (ts - e.last) / 1000) : 0;
       e.last = ts;
       const m = e.m!;
+      const g = graphRef.current;
+      // Re-read each frame so a resize moves the target (topic offsets depend on metrics).
+      const to = keyPos(g, e.toKey, m) ?? e.cam;
 
       if (e.travelling) {
         const t = clamp((ts - e.t0) / e.dur, 0, 1);
         const k = easeInOutCubic(t);
         e.cam = {
-          x: e.from.x + (e.to.x - e.from.x) * k,
-          y: e.from.y + (e.to.y - e.from.y) * k,
+          x: e.from.x + (to.x - e.from.x) * k,
+          y: e.from.y + (to.y - e.from.y) * k,
         };
-        e.zoom = 1 - 0.14 * Math.sin(Math.PI * t);
+        e.zoom = 1 - e.dip * Math.sin(Math.PI * t);
         e.progress = k;
         if (t >= 0.86 && !e.arrivedFired) {
           e.arrivedFired = true;
-          onArrive(e.toId);
+          onArrive(e.toKey);
         }
         if (t >= 1) {
           e.travelling = false;
-          e.cam = { ...e.to };
           e.progress = 1;
           e.zoom = 1;
         }
       } else if (!e.arrivedFired) {
         e.arrivedFired = true;
-        onArrive(e.toId);
+        onArrive(e.toKey);
       }
+      if (!e.travelling) e.cam = { ...to };
 
       const moving = !reducedRef.current;
       if (!e.dirty && !e.travelling && !moving) return;
@@ -319,30 +409,78 @@ export function SkyScene({
 
       const z = e.zoom;
       const camPx = { x: e.cam.x * m.sx, y: e.cam.y * m.sy };
+      const toSec = e.toKey.split("/")[0];
+      const toSecNode = g.byId.get(toSec)?.node;
+      // Phones: once a section with topics is reached, its neighbours fade so the topic grid
+      // below it has the screen to itself.
+      const hideOthers = m.mobile && toSecNode && hasTopics(toSecNode) ? e.progress : 0;
+      const ends = (key: string) => !e.travelling || key === e.toKey || key === e.fromKey;
 
-      // Content clouds.
-      const g = graphRef.current;
+      // Section clouds.
       for (const p of g.placed) {
-        const el = cloudEls.current.get(p.node.id);
+        const id = p.node.id;
+        const el = cloudEls.current.get(id);
         if (!el) continue;
         const dx = p.ux - e.cam.x;
         const dy = p.uy - e.cam.y;
         const d = Math.hypot(dx, dy);
         // During a hop only the clouds at either end grow and shrink; the ones flown past
         // keep their far size instead of zooming in and back out.
-        const ends = !e.travelling || p.node.id === e.toId || p.node.id === e.fromId;
-        const near = ends ? clamp(1 - d / 0.85, 0, 1) : 0;
+        const near = ends(id) ? clamp(1 - d / 0.85, 0, 1) : 0;
         const nearE = near * near * (3 - 2 * near);
-        const s = (m.farScale + (m.focusScale - m.farScale) * nearE) * z;
+        const topical = hasTopics(p.node);
+        const focusS = topical ? m.secScale : m.focusScale;
+        const s = (m.farScale + (focusS - m.farScale) * nearE) * z;
         const x = m.ax + dx * m.sx * z - CLOUD_W / 2;
         const y = m.ay + dy * m.sy * z - CLOUD_H / 2;
-        const fadeOut = clamp(2.6 - d, 0, 1);
+        const fadeOut = clamp(2.6 - d, 0, 1) * (id === toSec ? 1 : 1 - hideOthers);
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
         el.style.opacity = fadeOut.toFixed(3);
         el.style.visibility = fadeOut <= 0 ? "hidden" : "visible";
         el.style.zIndex = String(Math.round(nearE * 10));
-        const label = labelEls.current.get(p.node.id);
-        if (label) label.style.opacity = clamp(1 - nearE * 1.6, 0, 1).toFixed(3);
+        // A section with topics keeps its title (it has no panel) and gains its city and
+        // tagline as it comes into focus; one without hides its title under the panel.
+        const label = labelEls.current.get(id);
+        if (label) label.style.opacity = topical ? "1" : clamp(1 - nearE * 1.6, 0, 1).toFixed(3);
+        const extra = extraEls.current.get(id);
+        if (extra) extra.style.opacity = nearE.toFixed(3);
+      }
+
+      // Topic clouds: shown around the section being visited, faded in as the camera arrives.
+      const ease = reducedRef.current ? 1 : 1 - Math.exp(-dt * 7);
+      for (const p of g.placed) {
+        const topics = p.node.topics ?? [];
+        if (!topics.length) continue;
+        const id = p.node.id;
+        const want = id === toSec && (!e.travelling || e.progress > 0.55 || e.fromKey.startsWith(`${id}/`) || e.fromKey === id) ? 1 : 0;
+        const prev = e.satVis.get(id) ?? 0;
+        const vis = Math.abs(want - prev) < 0.002 ? want : prev + (want - prev) * ease;
+        e.satVis.set(id, vis);
+        // Phones: while a topic is open its siblings fade, so they don't peek round the panel.
+        const reading = m.mobile && e.toKey.startsWith(`${id}/`) ? e.progress : 0;
+        topics.forEach((t, i) => {
+          const key = `${id}/${t.id}`;
+          const op = key === e.toKey ? vis : vis * (1 - reading);
+          const el = satEls.current.get(key);
+          if (!el) return;
+          const o = satOffset(i, topics.length, m);
+          const dx = p.ux + o.x - e.cam.x;
+          const dy = p.uy + o.y - e.cam.y;
+          const d = Math.hypot(dx, dy);
+          const near = ends(key) ? clamp(1 - d / 0.6, 0, 1) : 0;
+          const nearE = near * near * (3 - 2 * near);
+          const s = (m.satScale + (m.focusScale - m.satScale) * nearE) * z;
+          const x = m.ax + dx * m.sx * z - CLOUD_W / 2;
+          const y = m.ay + dy * m.sy * z - CLOUD_H / 2;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+          el.style.opacity = op.toFixed(3);
+          el.style.visibility = op <= 0.01 ? "hidden" : "visible";
+          el.style.zIndex = String(nearE > 0.5 ? 12 : 11);
+          const tab = op > 0.5 ? 0 : -1;
+          if (el.tabIndex !== tab) el.tabIndex = tab;
+          const label = satLabelEls.current.get(key);
+          if (label) label.style.opacity = clamp(1 - nearE * 1.6, 0, 1).toFixed(3);
+        });
       }
 
       // Ambient layers: wind pushes them down; the camera rising pushes them down too.
@@ -381,10 +519,11 @@ export function SkyScene({
   }, [store]);
 
   // Navigation. Next = up the sky (ArrowUp / ArrowRight), previous = down (ArrowDown / ArrowLeft).
-  const go = (id: string | null) => {
-    if (!id || id === focusedId) return;
-    setCameFrom(focusedId);
-    pushHash(id);
+  // `key` is a section id or "section/topic".
+  const go = (key: string | null) => {
+    if (!key || key === focusKey) return;
+    if (key.split("/")[0] !== focusedId) setCameFrom(focusedId);
+    pushHash(key);
   };
   const nextId = nextOf(graph, focusedId);
   const prevId = prevOf(graph, focusedId, cameFrom);
@@ -392,6 +531,11 @@ export function SkyScene({
   const onKey = useEffectEvent((ev: KeyboardEvent) => {
     if (bare) {
       if (ev.key === "Escape") setBare(false);
+      return;
+    }
+    if (ev.key === "Escape" && topic) {
+      ev.preventDefault();
+      go(focusedId);
       return;
     }
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
@@ -444,8 +588,12 @@ export function SkyScene({
     };
   }, []);
 
-  const open = arrivedId === focusedId;
-  const panelNode = graph.byId.get(shownId ?? focusedId)?.node ?? focused.node;
+  // The panel opens on a topic, or on a section that has no topics.
+  const open = arrivedKey === focusKey && (!!topic || !hasTopics(focused.node));
+  const panelKey = shownKey && parseKey(graph, shownKey) === shownKey ? shownKey : focusKey;
+  const [panelSecId, panelTopicId] = panelKey.split("/");
+  const panelSec = graph.byId.get(panelSecId)!.node;
+  const panelTopic = panelTopicId ? panelSec.topics!.find((t) => t.id === panelTopicId)! : null;
 
   const ambient = (list: Ambient[], els: RefObject<(HTMLElement | null)[]>, shadow: number) =>
     list.map((c, i) => (
@@ -492,10 +640,7 @@ export function SkyScene({
               tabIndex={-1}
               aria-hidden
               data-cloud={p.node.id}
-              ref={(el) => {
-                if (el) cloudEls.current.set(p.node.id, el);
-                else cloudEls.current.delete(p.node.id);
-              }}
+              ref={setRef(cloudEls, p.node.id)}
               onClick={() => go(p.node.id)}
               className="sky-cloud group absolute left-0 top-0 cursor-pointer will-change-transform"
               style={{ width: CLOUD_W, height: CLOUD_H, transformOrigin: "50% 50%" }}
@@ -508,10 +653,7 @@ export function SkyScene({
                   <BlockCloud seed={p.node.id} cols={COLS} rows={ROWS} cell={CELL} solid fill={0.68} shadow={1.3} />
                 </div>
                 <div
-                  ref={(el) => {
-                    if (el) labelEls.current.set(p.node.id, el);
-                    else labelEls.current.delete(p.node.id);
-                  }}
+                  ref={setRef(labelEls, p.node.id)}
                   className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 flex-col items-center text-center"
                 >
                   <span className="flex items-center gap-2 text-[20px] font-bold text-slate-800">
@@ -520,15 +662,65 @@ export function SkyScene({
                     </span>
                     {p.node.title}
                   </span>
-                  {p.node.summary && (
+                  {hasTopics(p.node) ? (
+                    <span ref={setRef(extraEls, p.node.id)} className="mt-1.5 flex flex-col items-center gap-1.5" style={{ opacity: 0 }}>
+                      <span className="bg-[#eef0f3] px-1.5 py-0.5 text-[8px] uppercase tracking-wider text-slate-500">
+                        {getCity(p.node.city).label}
+                      </span>
+                      {p.node.tagline ? (
+                        <span className="bg-white px-1.5 py-0.5 text-[12px] text-slate-700 shadow-[1px_1px_0_rgba(15,40,80,0.2)]">
+                          {p.node.tagline}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : p.node.summary ? (
                     <span className="mt-1 max-w-[230px] text-[13px] leading-snug text-slate-600 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                       {p.node.summary}
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </button>
           ))}
+
+          {/* Topic clouds. Real buttons (focusable while shown): they lead to the content. */}
+          {graph.placed.flatMap((p) =>
+            (p.node.topics ?? []).map((t, i) => {
+              const key = `${p.node.id}/${t.id}`;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={`${t.title} (${p.node.title})`}
+                  ref={setRef(satEls, key)}
+                  onClick={() => go(key)}
+                  className="sky-cloud sky-sat group absolute left-0 top-0 cursor-pointer will-change-transform"
+                  style={{ width: CLOUD_W, height: CLOUD_H, transformOrigin: "50% 50%", opacity: 0, visibility: "hidden" }}
+                >
+                  <div
+                    className="sky-bob absolute inset-0"
+                    style={{ animationDuration: `${6 + (i % 3) * 1.1}s`, animationDelay: `${-i * 2.3}s` }}
+                  >
+                    <div className="sky-cloud-art absolute inset-0">
+                      <BlockCloud seed={key} cols={COLS} rows={ROWS} cell={CELL} solid fill={0.68} shadow={1.1} />
+                    </div>
+                    <div
+                      ref={setRef(satLabelEls, key)}
+                      className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-center gap-3 text-[30px] font-bold text-slate-800"
+                    >
+                      {t.icon ? (
+                        <span className="flex h-11 w-11 items-center justify-center bg-sky-600 text-white shadow-[3px_3px_0_rgba(15,40,80,0.35)]">
+                          <SkyIcon name={t.icon} className="h-6 w-6" />
+                        </span>
+                      ) : null}
+                      {t.title}
+                    </div>
+                  </div>
+                </button>
+              );
+            }),
+          )}
         </div>
 
         <div className="sky-stage absolute inset-0 z-30 pointer-events-none" aria-hidden>
@@ -537,12 +729,20 @@ export function SkyScene({
 
         <EdgeClouds city={focused.node.city} />
 
-        <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} />
+        <SkyPanel
+          title={panelTopic?.title ?? panelSec.title}
+          icon={panelTopic ? panelTopic.icon : panelSec.icon}
+          summary={panelTopic ? undefined : panelSec.summary}
+          cityLabel={getCity(panelSec.city).label}
+          content={contents[panelKey]}
+          open={open}
+          back={panelTopic ? { label: panelSec.title, onClick: () => go(panelSecId) } : undefined}
+        />
 
         <SkyNav graph={graph} focusedId={focusedId} onGo={go} />
 
         <p className="sr-only" aria-live="polite">
-          {open ? `${panelNode.title}` : ""}
+          {open ? (panelTopic?.title ?? panelSec.title) : arrivedKey === focusKey ? `${focused.node.title}${focused.node.tagline ? `: ${focused.node.tagline}` : ""}` : ""}
         </p>
       </div>
 

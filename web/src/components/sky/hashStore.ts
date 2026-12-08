@@ -36,7 +36,8 @@ export function getHash(): string {
 
 export function pushHash(id: string) {
   if (readHash() === id) return;
-  window.history.pushState(null, "", `#${encodeURIComponent(id)}`);
+  // Encode each segment, keeping "/" readable: #about/bio, not #about%2Fbio.
+  window.history.pushState(null, "", `#${id.split("/").map(encodeURIComponent).join("/")}`);
   listeners.forEach((l) => l());
 }
 

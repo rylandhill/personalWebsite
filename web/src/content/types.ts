@@ -11,7 +11,7 @@ export type CityId =
 
 export type IconName =
   | "github" | "linkedin" | "mail" | "globe" | "file" | "download"
-  | "play" | "external" | "code" | "briefcase" | "user" | "map-pin" | "music";
+  | "play" | "external" | "code" | "briefcase" | "user" | "map-pin" | "music" | "heart";
 
 export type Block =
   | { type: "heading"; text: string; level?: 1 | 2 | 3 }
@@ -25,12 +25,24 @@ export type Block =
   // A grid of album cards. cover: a path under public/, e.g. "/music/blonde.jpg" (square art).
   | { type: "albums"; albums: { title: string; artist: string; year?: number; cover?: string; why?: string; href?: string }[] };
 
+/** A small cloud floating around a section's cloud; click it to fly in and read it. */
+export type Topic = {
+  id: string;              // url-safe, unique within its section; the hash becomes #section/topic
+  title: string;           // label shown on the small cloud and as the panel title
+  icon?: IconName;
+  blocks: Block[];
+};
+
 export type CloudNode = {
-  id: string;              // url-safe, e.g. "resume" — also used as the #hash / route segment
+  id: string;              // url-safe, e.g. "about" — also used as the #hash
   title: string;           // short label shown on the cloud
   icon?: IconName;
-  summary?: string;        // one-liner shown before the cloud is opened
+  summary?: string;        // one-liner shown on hover before the cloud is focused
+  tagline?: string;        // shown under the title on the focused cloud (sections with topics)
   city: CityId;            // which city the sky drifts over while this cloud is active
   next?: string[];         // ids of clouds this one links to (workflow edges); omit = linear order
-  blocks: Block[];
+  // With topics, the focused cloud shows just its title, city and tagline, ringed by one small
+  // cloud per topic. Without topics, focusing the cloud opens a panel with `blocks`.
+  topics?: Topic[];
+  blocks?: Block[];
 };

@@ -405,3 +405,10 @@ body {
     bottom: auto;
   }
 }
+/* Topic clouds are real buttons: show where keyboard focus is. */
+.sky-sat:focus-visible {
+  outline: none;
+}
+.sky-sat:focus-visible .sky-cloud-art {
+  filter: drop-shadow(0 0 0 #0284c7) drop-shadow(0 0 6px rgba(2, 132, 199, 0.9));
+}

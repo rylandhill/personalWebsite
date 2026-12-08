@@ -40,7 +40,16 @@ export default function ContentPreviewPage() {
               <span>{c.city}</span>
               {c.next ? <span className="ml-auto normal-case">next: {c.next.join(", ")}</span> : null}
             </div>
-            <CloudContent blocks={c.blocks} />
+            {c.tagline ? <p className="mb-4 text-sky-900">{c.tagline}</p> : null}
+            {c.blocks?.length ? <CloudContent blocks={c.blocks} /> : null}
+            {c.topics?.map((t) => (
+              <div key={t.id} className="mt-6 border-t border-sky-900/10 pt-4">
+                <p className="mb-3 text-xs font-medium tracking-wide text-sky-800/80 uppercase">
+                  Topic: {t.title} · #{c.id}/{t.id}
+                </p>
+                <CloudContent blocks={t.blocks} />
+              </div>
+            ))}
           </section>
         ))}
       </div>

@@ -11,19 +11,33 @@ export const clouds: CloudNode[] = [
     title: "About",
     icon: "user",
     city: "carmel",
+    tagline: "Hi, I'm Ryland",
     next: ["projects", "experience"],
-    blocks: [
-      { type: "heading", text: "Hi, I'm Ryland", level: 1 },
-      { type: "heading", text: "Places on the way", level: 3 },
+    topics: [
       {
-        type: "list",
-        items: [
-          "Carmel, Indiana",
-          "Toronto, Ontario",
-          "Waterloo, Ontario",
-          "West Vancouver, British Columbia",
-          "Collingwood, Ontario",
+        id: "bio",
+        title: "Bio",
+        icon: "user",
+        blocks: [
+          { type: "heading", text: "Bio", level: 1 },
+          { type: "heading", text: "Places on the way", level: 3 },
+          {
+            type: "list",
+            items: [
+              "Carmel, Indiana",
+              "Toronto, Ontario",
+              "Waterloo, Ontario",
+              "West Vancouver, British Columbia",
+              "Collingwood, Ontario",
+            ],
+          },
         ],
+      },
+      {
+        id: "hobbies",
+        title: "Hobbies",
+        icon: "heart",
+        blocks: [{ type: "heading", text: "Hobbies", level: 1 }],
       },
     ],
   },
