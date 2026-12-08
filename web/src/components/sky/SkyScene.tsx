@@ -68,7 +68,7 @@ const PASS_SPREAD = 3;
 // label), so the title, city and tagline sit well inside the cloud.
 const TOPIC_ART = 1.4;
 // ...and fills the middle of its shape solid so the label never sits over a notch.
-const SECTION_CORE: [number, number] = [0.66, 0.56];
+const SECTION_CORE: [number, number] = [0.4, 0.3];
 
 type Vec = { x: number; y: number };
 

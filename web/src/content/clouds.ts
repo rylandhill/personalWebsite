@@ -11,7 +11,6 @@ export const clouds: CloudNode[] = [
     title: "About",
     icon: "user",
     city: "carmel",
-    tagline: "Hi, I'm Ryland",
     next: ["projects", "experience"],
     topics: [
       {
@@ -19,16 +18,13 @@ export const clouds: CloudNode[] = [
         title: "Bio",
         icon: "user",
         blocks: [
-          { type: "heading", text: "Bio", level: 1 },
-          { type: "heading", text: "Places on the way", level: 3 },
+          { type: "text", text: "Hi! I'm Ryland Hill, a Software Engineering student at the University of Waterloo." },
           {
             type: "list",
             items: [
-              "Carmel, Indiana",
-              "Toronto, Ontario",
-              "Waterloo, Ontario",
-              "West Vancouver, British Columbia",
-              "Collingwood, Ontario",
+              "Currently on co-op at OpsLevel as a fullstack developer, working on improving agentic workflows to create a software factory",
+              "Seeking a co-op placement for Summer 2027; ideally in fintech, data science, or AI/ML",
+              "Quick learner and tenacious worker",
             ],
           },
         ],
