@@ -17,6 +17,9 @@ import { FootageLayer } from "./FootageLayer";
  *               follows the camera's vertical travel. `x` is a small lateral parallax.
  *  - `progress` 0..1 travel between clouds (eased). 1 when idle. Jumps straight to 1
  *               under prefers-reduced-motion, which should read as a cut.
+ *  - `depth`    ground zoom, 1 at section level. Above 1 while a topic cloud is open: the
+ *               camera has dropped below the section's cloud, so the ground is scaled up
+ *               around the screen centre (the vignette is not, so no edge ever shows).
  *
  * Re-rendered every animation frame, so the per-frame path only changes transforms and
  * opacity; artwork (map tiles) is generated once per city.
@@ -28,11 +31,12 @@ export type CityBackdropProps = {
   city: CityId;
   drift: { x: number; y: number };
   progress: number;
+  depth?: number;
 };
 
 type FadeState = { current: CityId; from: CityId | null };
 
-export function CityBackdrop({ city, drift, progress }: CityBackdropProps) {
+export function CityBackdrop({ city, drift, progress, depth = 1 }: CityBackdropProps) {
   const [fade, setFade] = useState<FadeState>({ current: city, from: null });
   let f = fade;
   if (city !== fade.current) {
@@ -48,8 +52,13 @@ export function CityBackdrop({ city, drift, progress }: CityBackdropProps) {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#5d7550]" aria-hidden>
-      {f.from && <AnyCityLayer key={f.from} city={f.from} drift={drift} progress={progress} opacity={1} />}
-      <AnyCityLayer key={f.current} city={f.current} drift={drift} progress={progress} opacity={t} />
+      <div
+        className="absolute inset-0"
+        style={{ transform: depth === 1 ? undefined : `scale(${depth.toFixed(4)})`, willChange: "transform" }}
+      >
+        {f.from && <AnyCityLayer key={f.from} city={f.from} drift={drift} progress={progress} opacity={1} />}
+        <AnyCityLayer key={f.current} city={f.current} drift={drift} progress={progress} opacity={t} />
+      </div>
       <Shade />
     </div>
   );

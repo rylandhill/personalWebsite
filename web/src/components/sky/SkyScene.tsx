@@ -58,6 +58,8 @@ const CLOUD_H = ROWS * CELL;
 const GROUND = { wind: 9, parallax: 0.3 };
 const LOW = { wind: 20, parallax: 0.6 };
 const HIGH = { wind: 52, parallax: 1.7 };
+// Ground zoom while inside a topic cloud: the camera drops below the section's cloud.
+const TOPIC_DEPTH = 1.3;
 
 type Vec = { x: number; y: number };
 
@@ -188,6 +190,9 @@ type Engine = {
   zoom: number;
   /** How far the camera rises on this hop (less for a hop within one section). */
   dip: number;
+  /** Ground zoom now, and where the current hop started it from. */
+  depth: number;
+  depthFrom: number;
   /** Topic-cloud visibility per section, eased 0..1. */
   satVis: Map<string, number>;
   wind: number; // seconds of wind accumulated
@@ -261,7 +266,7 @@ export function SkyScene({
     setArrivedKey(null);
   }
   const [store] = useState<FrameStore>(() =>
-    createFrameStore({ city: focused.node.city, drift: { x: 0, y: 0 }, progress: 1 }),
+    createFrameStore({ city: focused.node.city, drift: { x: 0, y: 0 }, progress: 1, depth: 1 }),
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -288,6 +293,8 @@ export function SkyScene({
     progress: 1,
     zoom: 1,
     dip: 0.14,
+    depth: 1,
+    depthFrom: 1,
     satVis: new Map(),
     wind: 0,
     dirty: true,
@@ -321,6 +328,7 @@ export function SkyScene({
       e.init = true;
       e.cam = { ...target };
       e.fromKey = key;
+      e.depth = e.depthFrom = key.includes("/") ? TOPIC_DEPTH : 1;
       e.travelling = false;
       e.arrivedFired = false; // the loop fires arrival on the next frame
       e.progress = 1;
@@ -342,6 +350,7 @@ export function SkyScene({
         }
       }
       e.fromKey = nearest;
+      e.depthFrom = e.depth;
       e.t0 = performance.now();
       e.dur = sameSection ? 1300 : clamp(1500 + dist * 420, 1500, 2600);
       e.dip = sameSection ? 0.05 : 0.14;
@@ -350,7 +359,7 @@ export function SkyScene({
       e.progress = 0;
     }
     const sec = g.byId.get(key.split("/")[0])!;
-    store.set({ city: sec.node.city, drift: store.get().drift, progress: e.progress });
+    store.set({ city: sec.node.city, drift: store.get().drift, progress: e.progress, depth: e.depth });
   }, [focusKey, store]);
 
   const onArrive = useEffectEvent((key: string) => {
@@ -377,6 +386,7 @@ export function SkyScene({
       const g = graphRef.current;
       // Re-read each frame so a resize moves the target (topic offsets depend on metrics).
       const to = keyPos(g, e.toKey, m) ?? e.cam;
+      const depthTo = e.toKey.includes("/") ? TOPIC_DEPTH : 1;
 
       if (e.travelling) {
         const t = clamp((ts - e.t0) / e.dur, 0, 1);
@@ -386,6 +396,7 @@ export function SkyScene({
           y: e.from.y + (to.y - e.from.y) * k,
         };
         e.zoom = 1 - e.dip * Math.sin(Math.PI * t);
+        e.depth = e.depthFrom + (depthTo - e.depthFrom) * k;
         e.progress = k;
         if (t >= 0.86 && !e.arrivedFired) {
           e.arrivedFired = true;
@@ -400,7 +411,10 @@ export function SkyScene({
         e.arrivedFired = true;
         onArrive(e.toKey);
       }
-      if (!e.travelling) e.cam = { ...to };
+      if (!e.travelling) {
+        e.cam = { ...to };
+        e.depth = depthTo;
+      }
 
       const moving = !reducedRef.current;
       if (!e.dirty && !e.travelling && !moving) return;
@@ -507,6 +521,7 @@ export function SkyScene({
           y: e.wind * GROUND.wind - camPx.y * GROUND.parallax,
         },
         progress: e.progress,
+        depth: e.depth,
       });
 
       if (rootRef.current && !rootRef.current.dataset.ready) rootRef.current.dataset.ready = "true";
@@ -755,5 +770,5 @@ export function SkyScene({
 
 function BackdropDriver({ store }: { store: FrameStore }) {
   const f = useSyncExternalStore(store.subscribe, store.get, store.get);
-  return <CityBackdrop city={f.city} drift={f.drift} progress={f.progress} />;
+  return <CityBackdrop city={f.city} drift={f.drift} progress={f.progress} depth={f.depth} />;
 }

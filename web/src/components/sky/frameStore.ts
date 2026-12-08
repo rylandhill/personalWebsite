@@ -6,6 +6,8 @@ export type BackdropFrame = {
   city: CityId;
   drift: { x: number; y: number };
   progress: number;
+  /** Ground zoom: 1 at section level, more while inside a topic (the camera has dropped). */
+  depth: number;
 };
 
 export type FrameStore = {
