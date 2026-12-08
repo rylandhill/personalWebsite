@@ -1,0 +1,166 @@
+import Image from "next/image";
+import type { Block } from "@/content/types";
+import { Icon } from "./Icon";
+import { RichText, isExternal, safeHref } from "./RichText";
+import { VideoEmbed } from "./VideoEmbed";
+
+// Server component. Renders a cloud's Block[] for a light, translucent, blurred panel:
+// dark slate text, sky-tinted accents, white/blue glassy chips and cards.
+// Only VideoEmbed (click-to-load facade) is a client component.
+// Heading levels map down one step (1 -> h2, 2 -> h3, 3 -> h4): the page/panel owns h1.
+
+type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
+
+function externalProps(href: string) {
+  return isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+}
+
+function Heading({ text, level = 2 }: Of<"heading">) {
+  if (level === 1)
+    return <h2 className="text-2xl font-semibold tracking-tight text-sky-950 sm:text-3xl"><RichText text={text} /></h2>;
+  if (level === 3)
+    return <h4 className="pt-1 text-sm font-semibold tracking-wide text-sky-900 uppercase"><RichText text={text} /></h4>;
+  return <h3 className="pt-2 text-lg font-semibold text-sky-950"><RichText text={text} /></h3>;
+}
+
+function Text({ text }: Of<"text">) {
+  return <p className="leading-relaxed text-pretty text-slate-700"><RichText text={text} /></p>;
+}
+
+function List({ items, ordered }: Of<"list">) {
+  const Tag = ordered ? "ol" : "ul";
+  return (
+    <Tag className={`space-y-1.5 pl-5 leading-relaxed text-slate-700 marker:text-sky-500 ${ordered ? "list-decimal" : "list-disc"}`}>
+      {items.map((item, i) => (
+        <li key={i} className="pl-1"><RichText text={item} /></li>
+      ))}
+    </Tag>
+  );
+}
+
+function Links({ links }: Of<"links">) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {links.map((l, i) => {
+        const href = safeHref(l.href);
+        if (!href) return null;
+        const ext = isExternal(href);
+        return (
+          <li key={i}>
+            <a
+              href={href}
+              {...externalProps(href)}
+              className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3.5 py-1.5 text-sm font-medium text-sky-900 shadow-sm ring-1 ring-sky-900/10 transition hover:bg-white hover:text-sky-950 hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            >
+              {l.icon ? <Icon name={l.icon} size={16} className="shrink-0 text-sky-700" /> : null}
+              <span>{l.label}</span>
+              {ext ? (
+                <>
+                  <Icon name="external" size={12} className="shrink-0 text-sky-600/70" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </>
+              ) : null}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ImageBlock({ src, alt, caption, width, height }: Of<"image">) {
+  const cls = "h-auto w-full rounded-xl shadow-sm ring-1 ring-sky-900/10";
+  return (
+    <figure className="space-y-1.5">
+      {width && height ? (
+        <Image src={src} alt={alt} width={width} height={height} sizes="(max-width: 768px) 100vw, 640px" className={cls} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- no intrinsic size given; next/image requires one
+        <img src={src} alt={alt} loading="lazy" decoding="async" className={cls} />
+      )}
+      {caption ? <figcaption className="text-center text-sm text-slate-600"><RichText text={caption} /></figcaption> : null}
+    </figure>
+  );
+}
+
+function Video(block: Of<"video">) {
+  if (block.source === "file") {
+    return (
+      <video
+        src={block.src}
+        poster={block.poster}
+        title={block.title}
+        aria-label={block.title}
+        controls
+        playsInline
+        preload="metadata"
+        className="aspect-video w-full rounded-xl bg-sky-100 shadow-sm ring-1 ring-sky-900/10"
+      />
+    );
+  }
+  return <VideoEmbed source={block.source} src={block.src} title={block.title} poster={block.poster} />;
+}
+
+function FileCard({ label, href, filename, sizeLabel, description }: Of<"file">) {
+  const safe = safeHref(href);
+  if (!safe) return null;
+  return (
+    <a
+      href={safe}
+      download={filename ?? true}
+      className="group flex items-center gap-4 rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-sky-900/10 transition hover:bg-white hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+    >
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 ring-1 ring-sky-900/5">
+        <Icon name="file" size={24} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-sky-950">{label}</span>
+        {description ? <span className="block text-sm text-slate-600">{description}</span> : null}
+        {sizeLabel ? <span className="mt-0.5 block text-xs text-slate-500">{sizeLabel}</span> : null}
+      </span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition group-hover:bg-sky-700">
+        <Icon name="download" size={16} />
+        <span className="sr-only">Download</span>
+      </span>
+    </a>
+  );
+}
+
+function Tags({ tags }: Of<"tags">) {
+  return (
+    <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
+      {tags.map((t) => (
+        <li key={t} className="rounded-full bg-sky-100/80 px-2.5 py-0.5 text-xs font-medium text-sky-800 ring-1 ring-sky-800/10">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function BlockView({ block }: { block: Block }) {
+  switch (block.type) {
+    case "heading": return <Heading {...block} />;
+    case "text": return <Text {...block} />;
+    case "list": return <List {...block} />;
+    case "links": return <Links {...block} />;
+    case "image": return <ImageBlock {...block} />;
+    case "video": return <Video {...block} />;
+    case "file": return <FileCard {...block} />;
+    case "tags": return <Tags {...block} />;
+    default: {
+      const never: never = block;
+      return never;
+    }
+  }
+}
+
+export function CloudContent({ blocks }: { blocks: Block[] }) {
+  return (
+    <div className="flex flex-col gap-4 text-base text-slate-700">
+      {blocks.map((block, i) => (
+        <BlockView key={i} block={block} />
+      ))}
+    </div>
+  );
+}

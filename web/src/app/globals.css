@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-mc), var(--font-geist-sans), ui-monospace, monospace;
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mc), var(--font-geist-sans), ui-monospace, monospace;
+  /* Monocraft is a coding font: its ligatures turn TODO, ->, == etc. into symbols. */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
+}
+
+/* ---------- Sky scene ---------- */
+
+/* Space reserved at the bottom for the footage credit (only when it is rendered). */
+.sky-root {
+  --sky-foot: 0px;
+}
+.sky-root:has(.sky-credit) {
+  --sky-foot: 42px;
+}
+@media (min-width: 1024px) {
+  .sky-root:has(.sky-credit) {
+    --sky-foot: 22px;
+  }
+}
+.sky-credit {
+  background: linear-gradient(rgba(8, 16, 32, 0), rgba(8, 16, 32, 0.55));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.sky-dock {
+  bottom: calc(var(--sky-foot) + 12px);
+}
+@media (min-width: 640px) {
+  .sky-dock {
+    bottom: calc(var(--sky-foot) + 20px);
+  }
+}
+
+/* Haze over the left and right edges of the footage, below every cloud layer. */
+.sky-edge-haze {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  width: clamp(56px, 16vw, 300px);
+  pointer-events: none;
+  backdrop-filter: blur(6px) saturate(0.85);
+  -webkit-backdrop-filter: blur(6px) saturate(0.85);
+}
+.sky-edge-haze-l {
+  left: 0;
+  background: linear-gradient(90deg, rgba(232, 240, 250, 0.92), rgba(232, 240, 250, 0.5) 35%, rgba(232, 240, 250, 0));
+  mask-image: linear-gradient(90deg, #000 30%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent);
+}
+.sky-edge-haze-r {
+  right: 0;
+  background: linear-gradient(270deg, rgba(232, 240, 250, 0.92), rgba(232, 240, 250, 0.5) 35%, rgba(232, 240, 250, 0));
+  mask-image: linear-gradient(270deg, #000 30%, transparent);
+  -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent);
+}
+
+/* Moving layers stay hidden until the camera loop has positioned them once. */
+.sky-stage {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.sky-root[data-ready] .sky-stage {
+  opacity: 1;
+}
+
+.sky-cloud {
+  -webkit-tap-highlight-color: transparent;
+}
+.sky-cloud-art {
+  transition: transform 0.25s ease;
+}
+.sky-cloud:hover .sky-cloud-art {
+  transform: translate3d(0, -4px, 0);
+}
+
+/* Gentle bob (opacity-free, transform only). The wind itself moves the ambient clouds. */
+@keyframes sky-bob {
+  0%, 100% { transform: translate3d(0, -5px, 0); }
+  50% { transform: translate3d(0, 5px, 0); }
+}
+.sky-bob {
+  animation: sky-bob 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* The panel is drawn as part of its cloud: white interior, one stepped rim of cloud-edge
+   cells around it (box-shadows give notched pixel corners), the cloud's darker side face
+   peeking out below, and the soft shadow it casts on the city. */
+.sky-panel {
+  --cell: 10px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow:
+    0 calc(var(--cell) * -1) 0 0 #e7edf5,
+    0 var(--cell) 0 0 #e7edf5,
+    calc(var(--cell) * -1) 0 0 0 #e7edf5,
+    var(--cell) 0 0 0 #e7edf5,
+    0 calc(var(--cell) * 2) 0 0 #b7c4d6,
+    calc(var(--cell) * -1) var(--cell) 0 0 #b7c4d6,
+    var(--cell) var(--cell) 0 0 #b7c4d6,
+    14px 34px 44px -6px rgba(12, 22, 40, 0.42);
+}
+.sky-panel .sky-rim {
+  border-color: #e7edf5;
+}
+
+/* Focused-cloud panel. Desktop: centred on the big cloud that frames it.
+   Mobile: a sheet hanging from the cloud at the top of the screen. */
+.sky-panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(680px, 92vw);
+  max-height: min(64dvh, 720px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) translateY(14px) scale(0.94);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.4s;
+}
+.sky-panel[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+@media (max-width: 639px) {
+  .sky-panel {
+    left: 12px;
+    right: 12px;
+    top: 29dvh;
+    bottom: calc(var(--sky-foot) + 68px);
+    width: auto;
+    max-height: none;
+    transform: translateY(-16px) scale(0.97);
+    transform-origin: 50% 0;
+  }
+  .sky-panel[data-open="true"] {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-bob {
+    animation: none;
+  }
+  .sky-cloud-art {
+    transition: none;
+  }
+  .sky-stage,
+  .sky-panel,
+  .sky-panel[data-open="true"] {
+    transition: opacity 0.2s linear, visibility 0s;
+  }
+}
