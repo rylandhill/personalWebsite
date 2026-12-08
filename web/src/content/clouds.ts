@@ -101,7 +101,7 @@ export const clouds: CloudNode[] = [
           },
           {
             type: "text",
-            text: "This one's been 7 years in the making. When I first started playing Hypixel SkyBlock I never thought I'd end up exploiting its economy this hard, and 14-year-old me would be very jealous of the coins I'm sitting on now. It's an optimizer for the Bazaar, the game's player-run market, that figures out what to flip, how much to buy and what prices to set.",
+            text: "This one's been 7 years in the making. When I first started playing Hypixel SkyBlock I never thought I'd end up exploiting its shaky economy this hard, and 14 year old me would be green at the wealth I'm sitting on now. It's an optimizer for the Bazaar, the game's order book, that tells me what to invest in and how much of each item to buy.",
           },
           {
             type: "list",
