@@ -44,8 +44,9 @@ export type ShapeOptions = {
   solid?: boolean;
   /** Ambient windows: target share of filled cells. Default 0.5 (maps to ~30% coverage). */
   fill?: number;
-  /** Solid clouds: force a filled block in the middle, as fractions [w, h] of the shape, so
-   *  a label there always sits on white. The rest of the outline is the texture's own. */
+  /** Solid clouds: force a filled block in the middle, as fractions [w, h] of the requested
+   *  box (cols x rows), so a label there always sits on white. Clamped to the shape's own
+   *  bounds; the rest of the outline is the texture's own. */
   core?: [number, number];
 };
 
@@ -143,11 +144,20 @@ function bigCloud(seed: string, o: ShapeOptions): CloudShape {
   const grid = new Array<boolean>(c.w * c.h).fill(false);
   for (const [x, y] of c.cells) grid[y * c.w + x] = true;
   if (o.core) {
-    const cw = Math.round(c.w * o.core[0]);
-    const ch = Math.round(c.h * o.core[1]);
-    const x0 = Math.floor((c.w - cw) / 2);
-    const y0 = Math.floor((c.h - ch) / 2);
-    for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) grid[y * c.w + x] = true;
+    // The shape is scaled by k to fit the box (see BlockCloud), so box cells = shape cells * k.
+    const k = Math.min(o.cols / c.w, o.rows / c.h);
+    // A blocky superellipse (|x|^2.5 + |y|^2.5 <= 1) rather than a rectangle, so the sides
+    // step in like a cloud's instead of running straight. Its half-axes are 2^(1/2.5) = 1.32x
+    // the label box's, which puts the box's corners on the curve: the label stays covered.
+    const hw = ((o.core[0] * o.cols) / k / 2) * 1.32;
+    const hh = ((o.core[1] * o.rows) / k / 2) * 1.32;
+    for (let y = 0; y < c.h; y++) {
+      for (let x = 0; x < c.w; x++) {
+        const u = (x + 0.5 - c.w / 2) / hw;
+        const v = (y + 0.5 - c.h / 2) / hh;
+        if (Math.abs(u) ** 2.5 + Math.abs(v) ** 2.5 <= 1) grid[y * c.w + x] = true;
+      }
+    }
   }
   fillOut(grid, c.w, c.h, 0);
   return { cols: c.w, rows: c.h, body: runs(c.w, c.h, (x, y) => grid[y * c.w + x]) };

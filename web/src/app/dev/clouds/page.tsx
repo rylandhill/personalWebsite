@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlockCloud } from "@/components/sky/BlockCloud";
-import { SAT_ART, SAT_CORE, topicSeed } from "@/components/sky/topicLook";
+import { SAT_ART, satCore, topicSeed } from "@/components/sky/topicLook";
 import { clouds } from "@/content/clouds";
 
 // Dev-only: every topic cloud's outline for shape = 0..11, to choose one by eye. Set the
@@ -39,7 +39,7 @@ export default function CloudShapesPage() {
                     className="absolute left-1/2 top-1/2"
                     style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${SAT_ART * SCALE})` }}
                   >
-                    <BlockCloud seed={topicSeed(t.key, n)} cols={24} rows={16} cell={12.5} solid fill={0.68} shadow={1.1} core={SAT_CORE} />
+                    <BlockCloud seed={topicSeed(t.key, n)} cols={24} rows={16} cell={12.5} solid fill={0.68} shadow={1.1} core={satCore(t.title)} />
                   </div>
                   <span className="absolute inset-0 flex items-center justify-center text-center text-sm font-bold text-slate-800">
                     {t.title}

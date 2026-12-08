@@ -24,7 +24,7 @@ import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
 import { EdgeClouds } from "./EdgeClouds";
 import { HideToggle } from "./HideToggle";
-import { SAT_ART, SAT_CORE, topicSeed } from "./topicLook";
+import { SAT_ART, satCore, sectionCore, topicSeed } from "./topicLook";
 
 /*
  * How the sky works
@@ -68,8 +68,9 @@ const PASS_SPREAD = 3;
 // A focused section with topics draws its cloud art this much bigger than its box (and its
 // label), so the title, city and tagline sit well inside the cloud.
 const TOPIC_ART = 1.4;
-// ...and fills the middle of its shape solid so the label never sits over a notch.
-const SECTION_CORE: [number, number] = [0.62, 0.3];
+// ...and never smaller than this, even far away: its filled middle is sized for this scale,
+// so it stays a modest block at 1.4x while the shrunk label still sits on white.
+const TOPIC_ART_FAR = 1.2;
 
 
 type Vec = { x: number; y: number };
@@ -500,7 +501,8 @@ export function SkyScene({
         const extra = extraEls.current.get(id);
         if (extra) extra.style.opacity = nearE.toFixed(3);
         const art = artEls.current.get(id);
-        if (art && topical) art.style.transform = `scale(${(1 + (TOPIC_ART - 1) * nearE).toFixed(3)})`;
+        if (art && topical)
+          art.style.transform = `scale(${(TOPIC_ART_FAR + (TOPIC_ART - TOPIC_ART_FAR) * nearE).toFixed(3)})`;
       }
 
       // Topic clouds: shown around the section being visited, faded in as the camera arrives.
@@ -731,7 +733,7 @@ export function SkyScene({
                       solid
                       fill={0.68}
                       shadow={1.3}
-                      core={hasTopics(p.node) ? SECTION_CORE : undefined}
+                      core={sectionCore(p.node.title, hasTopics(p.node), hasTopics(p.node) ? TOPIC_ART_FAR : 1)}
                     />
                   </div>
                 </div>
@@ -800,7 +802,7 @@ export function SkyScene({
                           solid
                           fill={0.68}
                           shadow={1.1}
-                          core={SAT_CORE}
+                          core={satCore(t.title)}
                         />
                       </div>
                     </div>
