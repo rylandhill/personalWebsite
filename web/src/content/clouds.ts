@@ -62,17 +62,17 @@ export const clouds: CloudNode[] = [
           { type: "tags", tags: ["JavaScript", "Vite", "PWA", "Python", "Cloudflare Pages"] },
           {
             type: "image",
-            src: "/projects/nunki.jpg",
+            src: "/projects/nunki-places.jpg",
             alt: "Nunki on a phone: Toronto's 499 places with search, area and type filters, and a shelter listing",
             width: 600,
-            height: 997,
+            height: 802,
             href: "https://nunki.ca",
             float: "right",
             narrow: true,
           },
           {
             type: "text",
-            text: "This one's personal. It's the least technically complex thing here, but it's the one with the best shot at actually making a difference. Nunki is made for people who are struggling, whether that's sleeping rough or just getting by: it shows where to find a shelter, a meal or a washroom nearby, and it keeps working without a data plan, because not everyone has one.",
+            text: "This one's personal. It's the least technically complex thing here, but it's the one with the best shot at actually making a difference. Nunki is made for people who are struggling, whether that's sleeping rough or just getting by: it shows where to find a shelter, a meal or a washroom nearby, and it keeps working without a data plan.",
           },
           {
             type: "list",
