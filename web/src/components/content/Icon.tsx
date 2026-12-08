@@ -2,7 +2,7 @@ import type { ReactNode, SVGProps } from "react";
 import type { IconName } from "@/content/types";
 
 // Inline SVG icons, 24x24 grid. Stroke icons follow the Lucide style (ISC-licensed shapes);
-// github/linkedin are filled brand marks. No dependency: 12 icons don't justify one.
+// github/linkedin are filled brand marks. No dependency: a dozen icons don't justify one.
 
 const stroke: Record<Exclude<IconName, "github" | "linkedin">, ReactNode> = {
   mail: (
@@ -57,6 +57,20 @@ const stroke: Record<Exclude<IconName, "github" | "linkedin">, ReactNode> = {
     <>
       <circle cx="12" cy="8" r="4" />
       <path d="M20 21a8 8 0 0 0-16 0" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18V5l12-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="16" r="3" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
     </>
   ),
   "map-pin": (

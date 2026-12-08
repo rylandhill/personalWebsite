@@ -19,10 +19,10 @@ export const clouds: CloudNode[] = [
         type: "list",
         items: [
           "Carmel, Indiana",
-          "Waterloo, Ontario",
           "Toronto, Ontario",
-          "Collingwood, Ontario",
+          "Waterloo, Ontario",
           "West Vancouver, British Columbia",
+          "Collingwood, Ontario",
         ],
       },
     ],
@@ -31,8 +31,8 @@ export const clouds: CloudNode[] = [
     id: "projects",
     title: "Projects",
     icon: "code",
-    city: "waterloo",
-    next: ["resume"],
+    city: "toronto",
+    next: ["experience"],
     blocks: [
       { type: "heading", text: "Projects", level: 1 },
       { type: "heading", text: "Project One", level: 2 },
@@ -41,32 +41,32 @@ export const clouds: CloudNode[] = [
     ],
   },
   {
-    id: "resume",
-    title: "Resume",
-    icon: "file",
-    city: "toronto",
-    next: ["experience"],
-    blocks: [
-      { type: "heading", text: "Resume", level: 1 },
-      {
-        type: "file",
-        label: "Resume (PDF)",
-        href: `/${downloads.resume.slug}`,
-        filename: downloads.resume.downloadName,
-        sizeLabel: downloads.resume.sizeLabel,
-      },
-      { type: "heading", text: "Highlights", level: 3 },
-    ],
-  },
-  {
     id: "experience",
     title: "Experience",
     icon: "briefcase",
-    city: "west-vancouver",
-    next: ["contact"],
+    city: "waterloo",
+    next: ["music"],
     blocks: [
       { type: "heading", text: "Experience", level: 1 },
       { type: "heading", text: "Education", level: 2 },
+    ],
+  },
+  {
+    id: "music",
+    title: "Music",
+    icon: "music",
+    city: "west-vancouver",
+    next: ["contact"],
+    blocks: [
+      { type: "heading", text: "Favourite albums", level: 1 },
+      // One entry per album. Put square cover art in public/music/ and point `cover` at it.
+      // `why` is the short bit about the album; `href` (optional) links the title out.
+      {
+        type: "albums",
+        albums: [
+          // { title: "Album", artist: "Artist", year: 2016, cover: "/music/album.jpg", why: "Why I love it." },
+        ],
+      },
     ],
   },
   {
@@ -76,9 +76,13 @@ export const clouds: CloudNode[] = [
     city: "collingwood",
     blocks: [
       { type: "heading", text: "Say hello", level: 1 },
+      { type: "heading", text: "Resume", level: 3 },
       {
-        type: "links",
-        links: [{ label: "Resume", href: "/resume", icon: "file" }],
+        type: "file",
+        label: "Resume (PDF)",
+        href: `/${downloads.resume.slug}`,
+        filename: downloads.resume.downloadName,
+        sizeLabel: downloads.resume.sizeLabel,
       },
     ],
   },

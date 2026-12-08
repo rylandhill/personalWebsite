@@ -143,6 +143,55 @@ body {
     bottom: auto;
   }
 }
+/* Images button: the same chip again, right of the hide toggle. */
+.sky-photos {
+  left: 92px;
+  bottom: 12px;
+}
+@media (min-width: 640px) {
+  .sky-photos {
+    top: 20px;
+    left: 100px;
+    bottom: auto;
+  }
+}
+/* Photo slideshow (CityPhotos.tsx). */
+.sky-slides {
+  animation: sky-slides-in 0.2s ease;
+}
+@keyframes sky-slides-in {
+  from {
+    opacity: 0;
+  }
+}
+.sky-slide-img {
+  max-height: calc(100dvh - 150px);
+}
+.sky-slide-nav {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: rgba(12, 22, 40, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+.sky-slide-nav:hover,
+.sky-slide-nav:focus-visible {
+  background: #fff;
+  color: rgb(12 22 40);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-slides {
+    animation: none;
+  }
+}
 /* Bare mode: .sky-ui (clouds, labels, panel, nav) fades out; only the city, the credits and
    the hide toggle stay. No position or z-index here, so the layers inside stack as before. */
 .sky-ui {

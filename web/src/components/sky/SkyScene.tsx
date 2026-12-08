@@ -11,8 +11,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { CloudNode } from "@/content/types";
+import type { CityId, CloudNode, Photo } from "@/content/types";
 import { CityBackdrop, FootageCredit } from "@/components/city/CityBackdrop";
+import { getCity } from "@/components/city/cityMaps";
 import { buildGraph, nextOf, prevOf, type SkyGraph } from "./graph";
 import { getHash, pushHash, useHash, useReducedMotion } from "./hashStore";
 import { createFrameStore, type FrameStore } from "./frameStore";
@@ -23,6 +24,7 @@ import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
 import { EdgeClouds } from "./EdgeClouds";
 import { HideToggle } from "./HideToggle";
+import { PhotosButton, PhotoSlideshow } from "./CityPhotos";
 
 /*
  * How the sky works
@@ -161,10 +163,13 @@ const HIGH_EXT = extent(highClouds);
 export function SkyScene({
   clouds,
   contents,
+  photos,
 }: {
   clouds: CloudNode[];
   /** Rendered panel content per cloud id (server-rendered <CloudContent blocks/>). */
   contents: Record<string, ReactNode>;
+  /** Slideshow photos per city (read from public/photos/<city>/ on the server). */
+  photos: Record<CityId, Photo[]>;
 }) {
   const graph = useMemo(() => buildGraph(clouds), [clouds]);
   const hash = useHash();
@@ -196,6 +201,8 @@ export function SkyScene({
   const [cameFrom, setCameFrom] = useState<string | null>(null);
   // "Bare" mode: everything but the city, the hide toggle and the credits fades away.
   const [bare, setBare] = useState(false);
+  // Photo slideshow for the current section's city.
+  const [photosOpen, setPhotosOpen] = useState(false);
   const engine = useRef<Engine>({
     init: false,
     cam: { x: 0, y: 0 },
@@ -390,6 +397,7 @@ export function SkyScene({
   const prevId = prevOf(graph, focusedId, cameFrom);
 
   const onKey = useEffectEvent((ev: KeyboardEvent) => {
+    if (photosOpen) return; // the slideshow handles its own keys
     if (bare) {
       if (ev.key === "Escape") setBare(false);
       return;
@@ -408,7 +416,7 @@ export function SkyScene({
     }
   });
   const onSwipe = useEffectEvent((dir: 1 | -1) => {
-    if (!bare) go(dir === 1 ? nextId : prevId);
+    if (!bare && !photosOpen) go(dir === 1 ? nextId : prevId);
   });
 
   useEffect(() => {
@@ -468,7 +476,18 @@ export function SkyScene({
       </div>
 
       {/* Everything above the city. Hidden (and inert) in bare mode; see HideToggle. */}
-      <div className="sky-ui" data-hidden={bare ? "true" : undefined} inert={bare}>
+      {/* The hide is styled inline (not only via .sky-ui[data-hidden] in globals.css) so it
+          can't be lost to a stale stylesheet. */}
+      <div
+        className="sky-ui"
+        data-hidden={bare ? "true" : undefined}
+        inert={bare}
+        style={{
+          opacity: bare ? 0 : 1,
+          visibility: bare ? "hidden" : "visible",
+          transition: bare ? "opacity 0.4s ease, visibility 0s 0.4s" : "opacity 0.4s ease, visibility 0s 0s",
+        }}
+      >
         <div className="sky-stage absolute inset-0 z-10 pointer-events-none" aria-hidden>
           {ambient(lowClouds, lowEls, 0.6)}
         </div>
@@ -538,6 +557,16 @@ export function SkyScene({
       <FootageCredit />
 
       <HideToggle hidden={bare} onToggle={() => setBare((b) => !b)} />
+
+      <PhotosButton open={photosOpen} onOpen={() => setPhotosOpen(true)} />
+      {photosOpen ? (
+        <PhotoSlideshow
+          key={focused.node.city}
+          photos={photos[focused.node.city] ?? []}
+          cityLabel={getCity(focused.node.city).label}
+          onClose={() => setPhotosOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

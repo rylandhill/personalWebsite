@@ -148,6 +148,55 @@ function Tags({ tags }: Of<"tags">) {
   );
 }
 
+function Albums({ albums }: Of<"albums">) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {albums.map((a, i) => {
+        const href = a.href ? safeHref(a.href) : null;
+        const title = (
+          <>
+            <span className="block font-semibold text-sky-950">{a.title}</span>
+            <span className="block text-sm text-slate-600">
+              {a.artist}
+              {a.year ? <span className="text-slate-500"> · {a.year}</span> : null}
+            </span>
+          </>
+        );
+        return (
+          <li key={i} className="flex gap-3 rounded-2xl bg-white/70 p-3 shadow-sm ring-1 ring-sky-900/10">
+            {a.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element -- covers are small, any size
+              <img
+                src={a.cover}
+                alt={`${a.title} cover`}
+                loading="lazy"
+                decoding="async"
+                className="h-20 w-20 shrink-0 rounded-lg object-cover shadow-sm ring-1 ring-sky-900/10"
+              />
+            ) : (
+              <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
+                <Icon name="music" size={28} />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              {href ? (
+                <a href={href} {...externalProps(href)} className="hover:underline">
+                  {title}
+                </a>
+              ) : (
+                title
+              )}
+              {a.why ? (
+                <p className="mt-1 text-sm leading-snug text-pretty text-slate-700"><RichText text={a.why} /></p>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
     case "heading": return <Heading {...block} />;
@@ -158,6 +207,7 @@ function BlockView({ block }: { block: Block }) {
     case "video": return <Video {...block} />;
     case "file": return <FileCard {...block} />;
     case "tags": return <Tags {...block} />;
+    case "albums": return <Albums {...block} />;
     default: {
       const never: never = block;
       return never;

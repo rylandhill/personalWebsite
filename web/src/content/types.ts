@@ -11,7 +11,7 @@ export type CityId =
 
 export type IconName =
   | "github" | "linkedin" | "mail" | "globe" | "file" | "download"
-  | "play" | "external" | "code" | "briefcase" | "user" | "map-pin";
+  | "play" | "external" | "code" | "briefcase" | "user" | "map-pin" | "music" | "image";
 
 export type Block =
   | { type: "heading"; text: string; level?: 1 | 2 | 3 }
@@ -21,7 +21,9 @@ export type Block =
   | { type: "image"; src: string; alt: string; caption?: string; width?: number; height?: number } // width/height (intrinsic px) optional: reserve layout space, avoid shift
   | { type: "video"; source: "youtube" | "vimeo" | "file"; src: string; title: string; poster?: string }
   | { type: "file"; label: string; href: string; filename?: string; sizeLabel?: string; description?: string }
-  | { type: "tags"; tags: string[] };
+  | { type: "tags"; tags: string[] }
+  // A grid of album cards. cover: a path under public/, e.g. "/music/blonde.jpg" (square art).
+  | { type: "albums"; albums: { title: string; artist: string; year?: number; cover?: string; why?: string; href?: string }[] };
 
 export type CloudNode = {
   id: string;              // url-safe, e.g. "resume" — also used as the #hash / route segment
@@ -32,3 +34,6 @@ export type CloudNode = {
   next?: string[];         // ids of clouds this one links to (workflow edges); omit = linear order
   blocks: Block[];
 };
+
+/** One slideshow photo (see content/photos.ts, which builds these from public/photos/<city>/). */
+export type Photo = { src: string; alt: string; caption?: string };
