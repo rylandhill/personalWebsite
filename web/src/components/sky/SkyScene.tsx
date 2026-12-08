@@ -110,6 +110,8 @@ type Engine = {
   from: Vec;
   to: Vec;
   toId: string;
+  /** The cloud the current hop left from (nearest to the camera when it started). */
+  fromId: string;
   t0: number;
   dur: number;
   travelling: boolean;
@@ -194,6 +196,7 @@ export function SkyScene({
     from: { x: 0, y: 0 },
     to: { x: 0, y: 0 },
     toId: focusedId,
+    fromId: focusedId,
     t0: 0,
     dur: 0,
     travelling: false,
@@ -238,6 +241,16 @@ export function SkyScene({
       e.zoom = 1;
     } else {
       e.from = { ...e.cam };
+      let nearest = e.toId;
+      let best = Infinity;
+      for (const q of g.placed) {
+        const d = Math.hypot(q.ux - e.cam.x, q.uy - e.cam.y);
+        if (d < best) {
+          best = d;
+          nearest = q.node.id;
+        }
+      }
+      e.fromId = nearest;
       e.t0 = performance.now();
       e.dur = clamp(1500 + dist * 420, 1500, 2600);
       e.travelling = true;
@@ -306,7 +319,10 @@ export function SkyScene({
         const dx = p.ux - e.cam.x;
         const dy = p.uy - e.cam.y;
         const d = Math.hypot(dx, dy);
-        const near = clamp(1 - d / 0.85, 0, 1);
+        // During a hop only the clouds at either end grow and shrink; the ones flown past
+        // keep their far size instead of zooming in and back out.
+        const ends = !e.travelling || p.node.id === e.toId || p.node.id === e.fromId;
+        const near = ends ? clamp(1 - d / 0.85, 0, 1) : 0;
         const nearE = near * near * (3 - 2 * near);
         const s = (m.farScale + (m.focusScale - m.farScale) * nearE) * z;
         const x = m.ax + dx * m.sx * z - CLOUD_W / 2;
