@@ -101,15 +101,14 @@ export const clouds: CloudNode[] = [
           },
           {
             type: "text",
-            text: "This one's been 7 years in the making. When I first started playing Hypixel SkyBlock, I never thought I'd one day be exploiting its in-game market this hard. It's an optimizer for the Bazaar, the game's order-book market, that tells me which flips to run, how many units and at what prices.",
+            text: "This one's been 7 years in the making. When I first started playing Hypixel SkyBlock I never thought I'd end up exploiting its economy this hard, and 14-year-old me would be very jealous of the coins I'm sitting on now. It's an optimizer for the Bazaar, the game's player-run market, that figures out what to flip, how much to buy and what prices to set.",
           },
           {
             type: "list",
             items: [
-              "Built a mixed-integer linear program (**PuLP**, HiGHS) that allocates a trading budget across 1,700+ market items under order-slot, daily-limit and per-scenario loss constraints",
-              "Sizes each order with a **scikit-learn** fill-probability model, trained on 5-minute price and volume history stored as Parquet and queried with DuckDB",
-              "Has realized 184M in-game coins over 48 closed positions so far, 47 of them profitable (a 65% return)",
-              "Advisory only: it recommends trades but never places orders or automates the game",
+              "Under the hood it's a linear program (**PuLP** with HiGHS) that spreads my coins across 1,700+ items, while staying inside the game's order and daily limits and capping how much I could lose if the market turns",
+              "A **scikit-learn** model guesses how likely each order is to actually fill, so it knows when to go big and when to play it safe",
+              "So far it's made 184M coins across 48 closed flips, and 47 of them came out ahead (a 65% return)",
             ],
           },
         ],
