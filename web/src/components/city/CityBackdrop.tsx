@@ -138,7 +138,7 @@ export const FootageCredit = memo(function FootageCredit() {
   if (!usesMinecraftFootage) return null;
   return (
     <p className="sky-credit pointer-events-none fixed inset-x-0 bottom-0 z-[60] px-3 pt-3 pb-1 text-center text-[9px] leading-tight text-white/85 sm:text-[10px]">
-      City footage recorded in Minecraft. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR
+      City footage and cloud shapes from Minecraft. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR
       ASSOCIATED WITH MOJANG OR MICROSOFT. Map data © OpenStreetMap contributors.
     </p>
   );

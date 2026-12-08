@@ -1,12 +1,14 @@
-// Blocky, top-down cloud shapes, generated procedurally (no game assets).
+// Blocky, top-down cloud shapes cut from Minecraft's own cloud texture (clouds.png, a 256x256
+// 1-bit map that wraps around like a torus; see mcCloudMap.ts and scripts/extract-mc-clouds.mjs).
 //
-// A cloud is a coarse grid of square cells. Each cell's "density" is two octaves of seeded
-// value noise plus an elliptical falloff; cells above a threshold are filled. Content clouds
-// also get a solid core (room for the label), keep only the blob connected to the centre and
-// have their holes filled, so they read as one clickable shape.
+//  - Ambient/edge clouds take a cols x rows window of the map at a seeded spot and keep only the
+//    clouds that fit whole inside it, so every edge is a real Minecraft cloud edge.
+//  - Content clouds (labelled, clickable) are one of the map's big clouds, holes filled.
 //
-// Output is SVG path data in cell units (1 cell = 1 user unit), cached per seed, so a shape
-// is computed once per page load and never per frame. Deterministic: server and client agree.
+// Output is SVG path data in cell units (1 cell = 1 user unit), cached per seed, so a shape is
+// computed once per page load and never per frame. Deterministic: server and client agree.
+
+import { MC_CLOUD_BITS, MC_CLOUD_H, MC_CLOUD_W } from "./mcCloudMap";
 
 export function hashString(s: string): number {
   let h = 2166136261;
@@ -27,49 +29,94 @@ export function seededRandom(seed: number) {
   };
 }
 
-/** Lattice value noise in 0..1 with smoothstep interpolation. */
-function valueNoise(seed: number, scale: number) {
-  const cache = new Map<number, number>();
-  const at = (ix: number, iy: number) => {
-    const k = ix * 7919 + iy * 104729;
-    let v = cache.get(k);
-    if (v === undefined) {
-      v = seededRandom(seed ^ Math.imul(ix + 1013, 0x27d4eb2d) ^ Math.imul(iy + 7, 0x165667b1))();
-      cache.set(k, v);
-    }
-    return v;
-  };
-  const s = (t: number) => t * t * (3 - 2 * t);
-  return (x: number, y: number) => {
-    const fx = x / scale;
-    const fy = y / scale;
-    const ix = Math.floor(fx);
-    const iy = Math.floor(fy);
-    const tx = s(fx - ix);
-    const ty = s(fy - iy);
-    const a = at(ix, iy) + (at(ix + 1, iy) - at(ix, iy)) * tx;
-    const b = at(ix, iy + 1) + (at(ix + 1, iy + 1) - at(ix, iy + 1)) * tx;
-    return a + (b - a) * ty;
-  };
-}
-
 export type CloudShape = {
   cols: number;
   rows: number;
   /** Every filled cell (one path of row runs). */
   body: string;
-  /** Filled cells whose four neighbours are filled too: the lighter top face. */
-  inner: string;
 };
 
 export type ShapeOptions = {
   cols: number;
   rows: number;
-  /** Solid centre, single connected blob, holes filled (for labelled content clouds). */
+  /** One of the texture's big clouds, holes filled (for labelled content clouds). The shape's
+   *  own cols/rows then differ from the requested box; callers fit it in. */
   solid?: boolean;
-  /** Higher = more cells. Default 0.5. */
+  /** Ambient windows: target share of filled cells. Default 0.5 (maps to ~30% coverage). */
   fill?: number;
 };
+
+// ---- The texture, decoded once -------------------------------------------------------------
+
+const W = MC_CLOUD_W;
+const H = MC_CLOUD_H;
+let bits: Uint8Array | null = null;
+function texture(): Uint8Array {
+  if (!bits) {
+    const bin = atob(MC_CLOUD_BITS);
+    bits = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bits[i] = bin.charCodeAt(i);
+  }
+  return bits;
+}
+const wrap = (v: number, m: number) => ((v % m) + m) % m;
+function on(x: number, y: number): boolean {
+  const i = wrap(y, H) * W + wrap(x, W);
+  return ((texture()[i >> 3] >> (7 - (i & 7))) & 1) === 1;
+}
+
+type Component = {
+  /** Bounding-box origin on the texture (wrapped) and size. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Cells relative to the bbox origin. */
+  cells: [number, number][];
+};
+
+let components: Component[] | null = null;
+/** Connected clouds on the wrapping map (4-neighbour), biggest first. */
+function allComponents(): Component[] {
+  if (components) return components;
+  const seen = new Uint8Array(W * H);
+  const list: Component[] = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!on(x, y) || seen[y * W + x]) continue;
+      seen[y * W + x] = 1;
+      const cells: [number, number][] = [];
+      const stack: [number, number][] = [[x, y]];
+      while (stack.length) {
+        const [cx, cy] = stack.pop()!;
+        cells.push([cx, cy]);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          const k = wrap(ny, H) * W + wrap(nx, W);
+          if (seen[k] || !on(nx, ny)) continue;
+          seen[k] = 1;
+          stack.push([nx, ny]);
+        }
+      }
+      const minX = Math.min(...cells.map((c) => c[0]));
+      const minY = Math.min(...cells.map((c) => c[1]));
+      const maxX = Math.max(...cells.map((c) => c[0]));
+      const maxY = Math.max(...cells.map((c) => c[1]));
+      list.push({
+        x: wrap(minX, W),
+        y: wrap(minY, H),
+        w: maxX - minX + 1,
+        h: maxY - minY + 1,
+        cells: cells.map(([cx, cy]) => [cx - minX, cy - minY]),
+      });
+    }
+  }
+  list.sort((a, b) => b.cells.length - a.cells.length);
+  return (components = list);
+}
+
+// ---- Shapes --------------------------------------------------------------------------------
 
 const shapeCache = new Map<string, CloudShape>();
 
@@ -77,93 +124,95 @@ export function cloudShape(seed: string, o: ShapeOptions): CloudShape {
   const key = `${seed}|${o.cols}|${o.rows}|${o.solid ? 1 : 0}|${o.fill ?? 0.5}`;
   const hit = shapeCache.get(key);
   if (hit) return hit;
-
-  const { cols, rows } = o;
-  const h = hashString(seed);
-  const n1 = valueNoise(h, Math.max(3, Math.min(cols, rows) / 2.6));
-  const n2 = valueNoise(h ^ 0x9e3779b9, 2.2);
-  const threshold = 1 - (o.fill ?? 0.5);
-  const grid: boolean[] = new Array(cols * rows).fill(false);
-  const cx = (cols - 1) / 2;
-  const cy = (rows - 1) / 2;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const ex = (x - cx) / (cols / 2);
-      const ey = (y - cy) / (rows / 2);
-      const r = Math.sqrt(ex * ex + ey * ey);
-      const falloff = 1 - r;
-      const d = falloff + (n1(x, y) - 0.5) * 0.9 + (n2(x, y) - 0.5) * 0.4;
-      let on = d > threshold * 0.7;
-      if (o.solid && r < 0.5) on = true;
-      grid[y * cols + x] = on;
-    }
-  }
-
-  if (o.solid) {
-    keepCentreBlob(grid, cols, rows);
-    fillHoles(grid, cols, rows);
-  }
-
-  const filled = (x: number, y: number) => x >= 0 && y >= 0 && x < cols && y < rows && grid[y * cols + x];
-  const shape: CloudShape = {
-    cols,
-    rows,
-    body: runs(cols, rows, (x, y) => filled(x, y)),
-    inner: runs(
-      cols,
-      rows,
-      (x, y) => filled(x, y) && filled(x - 1, y) && filled(x + 1, y) && filled(x, y - 1) && filled(x, y + 1),
-    ),
-  };
+  const shape = o.solid ? bigCloud(seed, o) : windowCloud(seed, o);
   shapeCache.set(key, shape);
   return shape;
 }
 
-function runs(cols: number, rows: number, on: (x: number, y: number) => boolean): string {
+/** One of the texture's big clouds whose proportions suit the requested box. */
+function bigCloud(seed: string, o: ShapeOptions): CloudShape {
+  const want = o.cols / o.rows;
+  const big = allComponents()
+    .slice(0, 24)
+    .filter((c) => c.w / c.h > want * 0.6 && c.w / c.h < want * 1.9 && c.cells.length >= 150);
+  const pool = big.length ? big : allComponents().slice(0, 8);
+  const c = pool[hashString(seed) % pool.length];
+  const grid = new Array<boolean>(c.w * c.h).fill(false);
+  for (const [x, y] of c.cells) grid[y * c.w + x] = true;
+  fillHoles(grid, c.w, c.h);
+  return { cols: c.w, rows: c.h, body: runs(c.w, c.h, (x, y) => grid[y * c.w + x]) };
+}
+
+/** A window of the map holding only the clouds that fit whole inside it. */
+function windowCloud(seed: string, o: ShapeOptions): CloudShape {
+  const { cols, rows } = o;
+  const rand = seededRandom(hashString(seed));
+  const target = 0.18 + 0.24 * (o.fill ?? 0.5);
+  let best: { grid: boolean[]; score: number } | null = null;
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const ox = Math.floor(rand() * W);
+    const oy = Math.floor(rand() * H);
+    const grid = new Array<boolean>(cols * rows).fill(false);
+    let filled = 0;
+    let biggest = 0;
+    for (const c of allComponents()) {
+      const rx = wrap(c.x - ox, W);
+      const ry = wrap(c.y - oy, H);
+      if (rx + c.w > cols || ry + c.h > rows) continue;
+      for (const [x, y] of c.cells) grid[(ry + y) * cols + rx + x] = true;
+      filled += c.cells.length;
+      biggest = Math.max(biggest, c.cells.length);
+    }
+    // Prefer windows near the target coverage that hold at least one sizeable cloud.
+    const score = Math.abs(filled / (cols * rows) - target) + (biggest < (cols * rows) / 10 ? 0.5 : 0);
+    if (!best || score < best.score) best = { grid, score };
+  }
+  const g = best!.grid;
+  return { cols, rows, body: runs(cols, rows, (x, y) => g[y * cols + x]) };
+}
+
+function runs(cols: number, rows: number, isOn: (x: number, y: number) => boolean): string {
   let d = "";
   for (let y = 0; y < rows; y++) {
     let x = 0;
     while (x < cols) {
-      if (!on(x, y)) {
+      if (!isOn(x, y)) {
         x++;
         continue;
       }
       const start = x;
-      while (x < cols && on(x, y)) x++;
+      while (x < cols && isOn(x, y)) x++;
       d += `M${start} ${y}h${x - start}v1h${start - x}z`;
     }
   }
   return d;
 }
 
-function flood(grid: boolean[], cols: number, rows: number, starts: number[], match: boolean): Uint8Array {
-  const seen = new Uint8Array(cols * rows);
-  const stack = starts.filter((i) => grid[i] === match);
-  stack.forEach((i) => (seen[i] = 1));
+function fillHoles(grid: boolean[], cols: number, rows: number) {
+  const outside = new Uint8Array(cols * rows);
+  const stack: number[] = [];
+  const push = (i: number) => {
+    if (!grid[i] && !outside[i]) {
+      outside[i] = 1;
+      stack.push(i);
+    }
+  };
+  for (let x = 0; x < cols; x++) {
+    push(x);
+    push((rows - 1) * cols + x);
+  }
+  for (let y = 0; y < rows; y++) {
+    push(y * cols);
+    push(y * cols + cols - 1);
+  }
   while (stack.length) {
     const i = stack.pop()!;
     const x = i % cols;
     const y = (i - x) / cols;
-    const nb = [x > 0 ? i - 1 : -1, x < cols - 1 ? i + 1 : -1, y > 0 ? i - cols : -1, y < rows - 1 ? i + cols : -1];
-    for (const j of nb) {
-      if (j < 0 || seen[j] || grid[j] !== match) continue;
-      seen[j] = 1;
-      stack.push(j);
-    }
+    if (x > 0) push(i - 1);
+    if (x < cols - 1) push(i + 1);
+    if (y > 0) push(i - cols);
+    if (y < rows - 1) push(i + cols);
   }
-  return seen;
-}
-
-function keepCentreBlob(grid: boolean[], cols: number, rows: number) {
-  const centre = Math.floor(rows / 2) * cols + Math.floor(cols / 2);
-  const seen = flood(grid, cols, rows, [centre], true);
-  for (let i = 0; i < grid.length; i++) if (!seen[i]) grid[i] = false;
-}
-
-function fillHoles(grid: boolean[], cols: number, rows: number) {
-  const border: number[] = [];
-  for (let x = 0; x < cols; x++) border.push(x, (rows - 1) * cols + x);
-  for (let y = 0; y < rows; y++) border.push(y * cols, y * cols + cols - 1);
-  const outside = flood(grid, cols, rows, border, false);
   for (let i = 0; i < grid.length; i++) if (!grid[i] && !outside[i]) grid[i] = true;
 }

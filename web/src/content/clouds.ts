@@ -62,7 +62,7 @@ export const clouds: CloudNode[] = [
     id: "experience",
     title: "Experience",
     icon: "briefcase",
-    city: "collingwood",
+    city: "west-vancouver",
     next: ["contact"],
     blocks: [
       { type: "heading", text: "Experience", level: 1 },
@@ -73,7 +73,7 @@ export const clouds: CloudNode[] = [
     id: "contact",
     title: "Contact",
     icon: "mail",
-    city: "west-vancouver",
+    city: "collingwood",
     blocks: [
       { type: "heading", text: "Say hello", level: 1 },
       {

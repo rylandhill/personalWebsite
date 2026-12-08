@@ -170,6 +170,14 @@ export function SkyScene({
   const focused = graph.byId.get(focusedId)!;
 
   const [arrivedId, setArrivedId] = useState<string | null>(null);
+  // A new target (click, keys, or browser Back/Forward mid-flight) cancels any earlier arrival:
+  // otherwise going back to the cloud you just left re-opens its panel at once while the
+  // camera is still flying there, and the cloud shows twice until the two meet.
+  const [targetId, setTargetId] = useState(focusedId);
+  if (targetId !== focusedId) {
+    setTargetId(focusedId);
+    setArrivedId(null);
+  }
   const [store] = useState<FrameStore>(() =>
     createFrameStore({ city: focused.node.city, drift: { x: 0, y: 0 }, progress: 1 }),
   );

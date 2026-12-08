@@ -44,7 +44,7 @@ export function SkyPanel({
           </h2>
           {node.summary && <p className="mt-0.5 text-sm text-slate-600">{node.summary}</p>}
         </div>
-        <span className="ml-auto shrink-0 bg-[#e7edf5] px-2.5 py-1 text-[11px] uppercase tracking-wider text-slate-500">
+        <span className="ml-auto shrink-0 bg-[#eef0f3] px-2.5 py-1 text-[11px] uppercase tracking-wider text-slate-500">
           {getCity(node.city).label}
         </span>
       </header>

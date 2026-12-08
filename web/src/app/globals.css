@@ -218,17 +218,17 @@ body {
   --cell: 10px;
   background: rgba(255, 255, 255, 0.97);
   box-shadow:
-    0 calc(var(--cell) * -1) 0 0 #e7edf5,
-    0 var(--cell) 0 0 #e7edf5,
-    calc(var(--cell) * -1) 0 0 0 #e7edf5,
-    var(--cell) 0 0 0 #e7edf5,
-    0 calc(var(--cell) * 2) 0 0 #b7c4d6,
-    calc(var(--cell) * -1) var(--cell) 0 0 #b7c4d6,
-    var(--cell) var(--cell) 0 0 #b7c4d6,
+    0 calc(var(--cell) * -1) 0 0 #ffffff,
+    0 var(--cell) 0 0 #ffffff,
+    calc(var(--cell) * -1) 0 0 0 #ffffff,
+    var(--cell) 0 0 0 #ffffff,
+    0 calc(var(--cell) * 2) 0 0 #c4c9d1,
+    calc(var(--cell) * -1) var(--cell) 0 0 #c4c9d1,
+    var(--cell) var(--cell) 0 0 #c4c9d1,
     14px 34px 44px -6px rgba(12, 22, 40, 0.42);
 }
 .sky-panel .sky-rim {
-  border-color: #e7edf5;
+  border-color: #e3e6eb;
 }
 
 /* Focused-cloud panel. Desktop: centred on the big cloud that frames it.
