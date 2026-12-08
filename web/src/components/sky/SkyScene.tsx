@@ -513,8 +513,8 @@ export function SkyScene({
         const prev = e.satVis.get(id) ?? 0;
         const vis = Math.abs(want - prev) < 0.002 ? want : prev + (want - prev) * ease;
         e.satVis.set(id, vis);
-        // Phones: while a topic is open its siblings fade, so they don't peek round the panel.
-        const reading = m.mobile && e.toKey.startsWith(`${id}/`) ? e.progress : 0;
+        // While a topic is open its siblings fade out, so only the open one is left.
+        const reading = e.toKey.startsWith(`${id}/`) ? e.progress : 0;
         topics.forEach((t, i) => {
           const key = `${id}/${t.id}`;
           const op = key === e.toKey ? vis : vis * (1 - reading);
