@@ -8,7 +8,8 @@ import { downloads } from "./downloads";
 export const clouds: CloudNode[] = [
   {
     id: "about",
-    title: "About",
+    title: "Ryland Hill",
+    nav: "Home",
     icon: "user",
     city: "carmel",
     next: ["projects", "experience"],

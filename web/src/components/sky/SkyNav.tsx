@@ -31,13 +31,13 @@ export function SkyNav({
                 aria-current={id === focusedId ? "true" : undefined}
                 onClick={() => onGo(id)}
               >
-                <span className="sky-tab-label">{p.node.title}</span>
+                <span className="sky-tab-label">{p.node.nav ?? p.node.title}</span>
                 <svg className="sky-tab-fill" aria-hidden>
                   <defs>
                     <mask id={maskId}>
                       <rect width="100%" height="100%" fill="white" />
                       <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="black">
-                        {p.node.title}
+                        {p.node.nav ?? p.node.title}
                       </text>
                     </mask>
                   </defs>

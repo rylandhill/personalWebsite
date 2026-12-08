@@ -36,6 +36,7 @@ export type Topic = {
 export type CloudNode = {
   id: string;              // url-safe, e.g. "about" — also used as the #hash
   title: string;           // short label shown on the cloud
+  nav?: string;            // label in the section nav (and back buttons); defaults to title
   icon?: IconName;
   summary?: string;        // one-liner shown on hover before the cloud is focused
   tagline?: string;        // shown under the title on the focused cloud (sections with topics)

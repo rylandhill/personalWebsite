@@ -68,7 +68,7 @@ const PASS_SPREAD = 3;
 // label), so the title, city and tagline sit well inside the cloud.
 const TOPIC_ART = 1.4;
 // ...and fills the middle of its shape solid so the label never sits over a notch.
-const SECTION_CORE: [number, number] = [0.4, 0.3];
+const SECTION_CORE: [number, number] = [0.62, 0.3];
 
 type Vec = { x: number; y: number };
 
@@ -748,7 +748,7 @@ export function SkyScene({
                   key={key}
                   type="button"
                   tabIndex={-1}
-                  aria-label={`${t.title} (${p.node.title})`}
+                  aria-label={`${t.title} (${p.node.nav ?? p.node.title})`}
                   ref={setRef(satEls, key)}
                   onClick={() => go(key)}
                   className="sky-cloud sky-sat group absolute left-0 top-0 cursor-pointer will-change-transform"
@@ -797,7 +797,7 @@ export function SkyScene({
           cityLabel={panelTopic ? undefined : getCity(panelSec.city).label}
           content={contents[panelKey]}
           open={open}
-          back={panelTopic ? { label: panelSec.title, onClick: () => go(panelSecId) } : undefined}
+          back={panelTopic ? { label: panelSec.nav ?? panelSec.title, onClick: () => go(panelSecId) } : undefined}
         />
 
         <SkyNav graph={graph} focusedId={focusedId} onGo={go} />
