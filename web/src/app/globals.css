@@ -131,6 +131,28 @@ body {
   transform: none;
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s;
 }
+/* Hide toggle: same chip as the credits button, just to its right. */
+.sky-hide {
+  left: 52px;
+  bottom: 12px;
+}
+@media (min-width: 640px) {
+  .sky-hide {
+    top: 20px;
+    left: 60px;
+    bottom: auto;
+  }
+}
+/* Bare mode: .sky-ui (clouds, labels, panel, nav) fades out; only the city, the credits and
+   the hide toggle stay. No position or z-index here, so the layers inside stack as before. */
+.sky-ui {
+  transition: opacity 0.4s ease, visibility 0s 0s;
+}
+.sky-ui[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s 0.4s;
+}
 /* Section list: one solid rounded box. Desktop: a column in the top-right, bottom-to-top in
    the same order as the clouds (About at the bottom). Phones: one row along the top. */
 .sky-tabs {

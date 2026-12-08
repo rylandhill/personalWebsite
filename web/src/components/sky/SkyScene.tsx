@@ -22,6 +22,7 @@ import { SkyIcon } from "./icons";
 import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
 import { EdgeClouds } from "./EdgeClouds";
+import { HideToggle } from "./HideToggle";
 
 /*
  * How the sky works
@@ -193,6 +194,8 @@ export function SkyScene({
   const lowEls = useRef<(HTMLElement | null)[]>([]);
   const highEls = useRef<(HTMLElement | null)[]>([]);
   const [cameFrom, setCameFrom] = useState<string | null>(null);
+  // "Bare" mode: everything but the city, the hide toggle and the credits fades away.
+  const [bare, setBare] = useState(false);
   const engine = useRef<Engine>({
     init: false,
     cam: { x: 0, y: 0 },
@@ -387,6 +390,10 @@ export function SkyScene({
   const prevId = prevOf(graph, focusedId, cameFrom);
 
   const onKey = useEffectEvent((ev: KeyboardEvent) => {
+    if (bare) {
+      if (ev.key === "Escape") setBare(false);
+      return;
+    }
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     const t = ev.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(t.tagName))) return;
@@ -400,7 +407,9 @@ export function SkyScene({
       go(prevId);
     }
   });
-  const onSwipe = useEffectEvent((dir: 1 | -1) => go(dir === 1 ? nextId : prevId));
+  const onSwipe = useEffectEvent((dir: 1 | -1) => {
+    if (!bare) go(dir === 1 ? nextId : prevId);
+  });
 
   useEffect(() => {
     const kd = (ev: KeyboardEvent) => onKey(ev);
@@ -458,73 +467,77 @@ export function SkyScene({
         <BackdropDriver store={store} />
       </div>
 
+      {/* Everything above the city. Hidden (and inert) in bare mode; see HideToggle. */}
+      <div className="sky-ui" data-hidden={bare ? "true" : undefined} inert={bare}>
+        <div className="sky-stage absolute inset-0 z-10 pointer-events-none" aria-hidden>
+          {ambient(lowClouds, lowEls, 0.6)}
+        </div>
 
-      <div className="sky-stage absolute inset-0 z-10 pointer-events-none" aria-hidden>
-        {ambient(lowClouds, lowEls, 0.6)}
-      </div>
-
-      <div className="sky-stage absolute inset-0 z-20">
-        {graph.placed.map((p, i) => (
-          <button
-            key={p.node.id}
-            type="button"
-            tabIndex={-1}
-            aria-hidden
-            data-cloud={p.node.id}
-            ref={(el) => {
-              if (el) cloudEls.current.set(p.node.id, el);
-              else cloudEls.current.delete(p.node.id);
-            }}
-            onClick={() => go(p.node.id)}
-            className="sky-cloud group absolute left-0 top-0 cursor-pointer will-change-transform"
-            style={{ width: CLOUD_W, height: CLOUD_H, transformOrigin: "50% 50%" }}
-          >
-            <div
-              className="sky-bob absolute inset-0"
-              style={{ animationDuration: `${7 + (i % 4) * 1.3}s`, animationDelay: `${-i * 1.7}s` }}
+        <div className="sky-stage absolute inset-0 z-20">
+          {graph.placed.map((p, i) => (
+            <button
+              key={p.node.id}
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              data-cloud={p.node.id}
+              ref={(el) => {
+                if (el) cloudEls.current.set(p.node.id, el);
+                else cloudEls.current.delete(p.node.id);
+              }}
+              onClick={() => go(p.node.id)}
+              className="sky-cloud group absolute left-0 top-0 cursor-pointer will-change-transform"
+              style={{ width: CLOUD_W, height: CLOUD_H, transformOrigin: "50% 50%" }}
             >
-              <div className="sky-cloud-art absolute inset-0">
-                <BlockCloud seed={p.node.id} cols={COLS} rows={ROWS} cell={CELL} solid fill={0.68} shadow={1.3} />
-              </div>
               <div
-                ref={(el) => {
-                  if (el) labelEls.current.set(p.node.id, el);
-                  else labelEls.current.delete(p.node.id);
-                }}
-                className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 flex-col items-center text-center"
+                className="sky-bob absolute inset-0"
+                style={{ animationDuration: `${7 + (i % 4) * 1.3}s`, animationDelay: `${-i * 1.7}s` }}
               >
-                <span className="flex items-center gap-2 text-[20px] font-bold text-slate-800">
-                  <span className="flex h-8 w-8 items-center justify-center bg-sky-600 text-white shadow-[2px_2px_0_rgba(15,40,80,0.35)]">
-                    <SkyIcon name={p.node.icon} className="h-[18px] w-[18px]" />
+                <div className="sky-cloud-art absolute inset-0">
+                  <BlockCloud seed={p.node.id} cols={COLS} rows={ROWS} cell={CELL} solid fill={0.68} shadow={1.3} />
+                </div>
+                <div
+                  ref={(el) => {
+                    if (el) labelEls.current.set(p.node.id, el);
+                    else labelEls.current.delete(p.node.id);
+                  }}
+                  className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 flex-col items-center text-center"
+                >
+                  <span className="flex items-center gap-2 text-[20px] font-bold text-slate-800">
+                    <span className="flex h-8 w-8 items-center justify-center bg-sky-600 text-white shadow-[2px_2px_0_rgba(15,40,80,0.35)]">
+                      <SkyIcon name={p.node.icon} className="h-[18px] w-[18px]" />
+                    </span>
+                    {p.node.title}
                   </span>
-                  {p.node.title}
-                </span>
-                {p.node.summary && (
-                  <span className="mt-1 max-w-[230px] text-[13px] leading-snug text-slate-600 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    {p.node.summary}
-                  </span>
-                )}
+                  {p.node.summary && (
+                    <span className="mt-1 max-w-[230px] text-[13px] leading-snug text-slate-600 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      {p.node.summary}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
+
+        <div className="sky-stage absolute inset-0 z-30 pointer-events-none" aria-hidden>
+          {ambient(highClouds, highEls, 2.4)}
+        </div>
+
+        <EdgeClouds city={focused.node.city} />
+
+        <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} />
+
+        <SkyNav graph={graph} focusedId={focusedId} onGo={go} />
+
+        <p className="sr-only" aria-live="polite">
+          {open ? `${panelNode.title}` : ""}
+        </p>
       </div>
-
-      <div className="sky-stage absolute inset-0 z-30 pointer-events-none" aria-hidden>
-        {ambient(highClouds, highEls, 2.4)}
-      </div>
-
-      <EdgeClouds city={focused.node.city} />
-
-      <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} />
-
-      <SkyNav graph={graph} focusedId={focusedId} onGo={go} />
 
       <FootageCredit />
 
-      <p className="sr-only" aria-live="polite">
-        {open ? `${panelNode.title}` : ""}
-      </p>
+      <HideToggle hidden={bare} onToggle={() => setBare((b) => !b)} />
     </div>
   );
 }
