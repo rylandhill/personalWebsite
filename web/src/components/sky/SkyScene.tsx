@@ -58,8 +58,17 @@ const CLOUD_H = ROWS * CELL;
 const GROUND = { wind: 9, parallax: 0.3 };
 const LOW = { wind: 20, parallax: 0.6 };
 const HIGH = { wind: 52, parallax: 1.7 };
-// Ground zoom while inside a topic cloud: the camera drops below the section's cloud.
+// Diving into a topic cloud: the camera drops below the section's cloud. The ground zooms to
+// TOPIC_DEPTH; everything at or above the section's height (section clouds, the high ambient
+// layer, the edge clouds) spreads out from the screen centre by up to PASS_SPREAD and fades,
+// so it flies past the viewer and off the screen.
 const TOPIC_DEPTH = 1.3;
+const PASS_SPREAD = 3;
+// A focused section with topics draws its cloud art this much bigger than its box (and its
+// label), so the title, city and tagline sit well inside the cloud.
+const TOPIC_ART = 1.4;
+// ...and fills the middle of its shape solid so the label never sits over a notch.
+const SECTION_CORE: [number, number] = [0.66, 0.56];
 
 type Vec = { x: number; y: number };
 
@@ -92,7 +101,7 @@ function measure(): Metrics {
       ay: vh * 0.155,
       focusScale: Math.min(1.15, (vw - 24) / CLOUD_W),
       farScale: 0.62,
-      secScale: Math.min(1.05, (vw - 48) / CLOUD_W),
+      secScale: Math.min(1.05, (vw - 24) / (CLOUD_W * TOPIC_ART)),
       satScale: Math.min(0.56, (vw / 2 - 20) / CLOUD_W),
     };
   }
@@ -107,7 +116,7 @@ function measure(): Metrics {
     ay: vh / 2,
     focusScale: Math.max((panelW / CLOUD_W) * 1.3, (panelH / CLOUD_H) * 1.14),
     farScale: 0.66,
-    secScale: clamp((vw * 0.36) / CLOUD_W, 1, 1.6),
+    secScale: clamp((vw * 0.3) / CLOUD_W, 0.8, 1.45),
     satScale: 0.62,
   };
 }
@@ -119,7 +128,8 @@ function measure(): Metrics {
  *   Mobile: a two-column grid under the section (which sits near the top of the screen).
  */
 function satOffset(i: number, n: number, m: Metrics): Vec {
-  const secH = CLOUD_H * m.secScale;
+  const sec = m.secScale * TOPIC_ART; // drawn size of the focused section cloud
+  const secH = CLOUD_H * sec;
   const satW = CLOUD_W * m.satScale;
   const satH = CLOUD_H * m.satScale;
   if (m.mobile) {
@@ -132,7 +142,7 @@ function satOffset(i: number, n: number, m: Metrics): Vec {
   const side = i % 2 === 0 ? -1 : 1;
   const perSide = side < 0 ? Math.ceil(n / 2) : Math.floor(n / 2);
   const row = Math.floor(i / 2);
-  const dx = side * ((CLOUD_W / 2) * (m.secScale + m.satScale) + 48);
+  const dx = side * ((CLOUD_W / 2) * (sec + m.satScale) + 48);
   const dy = (row - (perSide - 1) / 2) * (satH + 40);
   return { x: dx / m.sx, y: dy / m.sy };
 }
@@ -273,9 +283,12 @@ export function SkyScene({
   const cloudEls = useRef(new Map<string, HTMLElement>());
   const labelEls = useRef(new Map<string, HTMLElement>());
   const extraEls = useRef(new Map<string, HTMLElement>());
+  const artEls = useRef(new Map<string, HTMLElement>());
   const satEls = useRef(new Map<string, HTMLElement>());
   const satLabelEls = useRef(new Map<string, HTMLElement>());
   const lowEls = useRef<(HTMLElement | null)[]>([]);
+  const highWrap = useRef<HTMLDivElement>(null);
+  const edgeWrap = useRef<HTMLDivElement>(null);
   const highEls = useRef<(HTMLElement | null)[]>([]);
   const [cameFrom, setCameFrom] = useState<string | null>(null);
   // "Bare" mode: everything but the city, the hide toggle and the credits fades away.
@@ -429,6 +442,14 @@ export function SkyScene({
       // below it has the screen to itself.
       const hideOthers = m.mobile && toSecNode && hasTopics(toSecNode) ? e.progress : 0;
       const ends = (key: string) => !e.travelling || key === e.toKey || key === e.fromKey;
+      // Dive: 0 at section level, 1 inside a topic. What the camera passes spreads by `pass`
+      // and fades with `passFade`.
+      const diveT = clamp((e.depth - 1) / (TOPIC_DEPTH - 1), 0, 1);
+      const dive = diveT * diveT * (3 - 2 * diveT);
+      const pass = 1 + dive * PASS_SPREAD;
+      // Hold, then fade over the second half, so it visibly rushes past before it goes.
+      const passT = clamp((dive - 0.35) / 0.6, 0, 1);
+      const passFade = 1 - passT * passT * (3 - 2 * passT);
 
       // Section clouds.
       for (const p of g.placed) {
@@ -441,23 +462,27 @@ export function SkyScene({
         // During a hop only the clouds at either end grow and shrink; the ones flown past
         // keep their far size instead of zooming in and back out.
         const near = ends(id) ? clamp(1 - d / 0.85, 0, 1) : 0;
-        const nearE = near * near * (3 - 2 * near);
         const topical = hasTopics(p.node);
+        // The section being dived under keeps its focused size while it flies past.
+        const nearE = Math.max(near * near * (3 - 2 * near), id === toSec && topical ? dive : 0);
         const focusS = topical ? m.secScale : m.focusScale;
-        const s = (m.farScale + (focusS - m.farScale) * nearE) * z;
-        const x = m.ax + dx * m.sx * z - CLOUD_W / 2;
-        const y = m.ay + dy * m.sy * z - CLOUD_H / 2;
-        const fadeOut = clamp(2.6 - d, 0, 1) * (id === toSec ? 1 : 1 - hideOthers);
+        const s = (m.farScale + (focusS - m.farScale) * nearE) * z * pass;
+        const x = m.ax + dx * m.sx * z * pass - CLOUD_W / 2;
+        const y = m.ay + dy * m.sy * z * pass - CLOUD_H / 2;
+        const fadeOut = clamp(2.6 - d, 0, 1) * (id === toSec ? 1 : 1 - hideOthers) * passFade;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
         el.style.opacity = fadeOut.toFixed(3);
         el.style.visibility = fadeOut <= 0 ? "hidden" : "visible";
-        el.style.zIndex = String(Math.round(nearE * 10));
+        // While the camera dives past, section clouds are nearer than the topic clouds.
+        el.style.zIndex = String(dive > 0.001 ? 13 : Math.round(nearE * 10));
         // A section with topics keeps its title (it has no panel) and gains its city and
         // tagline as it comes into focus; one without hides its title under the panel.
         const label = labelEls.current.get(id);
         if (label) label.style.opacity = topical ? "1" : clamp(1 - nearE * 1.6, 0, 1).toFixed(3);
         const extra = extraEls.current.get(id);
         if (extra) extra.style.opacity = nearE.toFixed(3);
+        const art = artEls.current.get(id);
+        if (art && topical) art.style.transform = `scale(${(1 + (TOPIC_ART - 1) * nearE).toFixed(3)})`;
       }
 
       // Topic clouds: shown around the section being visited, faded in as the camera arrives.
@@ -511,8 +536,13 @@ export function SkyScene({
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         });
       };
-      place(lowClouds, lowEls.current, LOW_EXT, LOW, 1 - (1 - z) * 0.6);
-      place(highClouds, highEls.current, HIGH_EXT, HIGH, 1 - (1 - z) * 1.6);
+      place(lowClouds, lowEls.current, LOW_EXT, LOW, (1 - (1 - z) * 0.6) * (1 + dive * 0.35));
+      place(highClouds, highEls.current, HIGH_EXT, HIGH, (1 - (1 - z) * 1.6) * pass);
+      if (highWrap.current) highWrap.current.style.opacity = passFade.toFixed(3);
+      if (edgeWrap.current) {
+        edgeWrap.current.style.transform = dive > 0.001 ? `scale(${pass.toFixed(3)})` : "";
+        edgeWrap.current.style.opacity = passFade.toFixed(3);
+      }
 
       store.set({
         city: store.get().city,
@@ -665,7 +695,18 @@ export function SkyScene({
                 style={{ animationDuration: `${7 + (i % 4) * 1.3}s`, animationDelay: `${-i * 1.7}s` }}
               >
                 <div className="sky-cloud-art absolute inset-0">
-                  <BlockCloud seed={p.node.id} cols={COLS} rows={ROWS} cell={CELL} solid fill={0.68} shadow={1.3} />
+                  <div ref={setRef(artEls, p.node.id)} className="absolute inset-0">
+                    <BlockCloud
+                      seed={p.node.id}
+                      cols={COLS}
+                      rows={ROWS}
+                      cell={CELL}
+                      solid
+                      fill={0.68}
+                      shadow={1.3}
+                      core={hasTopics(p.node) ? SECTION_CORE : undefined}
+                    />
+                  </div>
                 </div>
                 <div
                   ref={setRef(labelEls, p.node.id)}
@@ -739,10 +780,15 @@ export function SkyScene({
         </div>
 
         <div className="sky-stage absolute inset-0 z-30 pointer-events-none" aria-hidden>
-          {ambient(highClouds, highEls, 2.4)}
+          <div ref={highWrap} className="absolute inset-0">
+            {ambient(highClouds, highEls, 2.4)}
+          </div>
         </div>
 
-        <EdgeClouds city={focused.node.city} />
+        {/* Scaled from the screen centre (and faded) as the camera dives into a topic. */}
+        <div ref={edgeWrap} className="pointer-events-none absolute inset-0 z-[35]" style={{ transformOrigin: "50% 50%" }}>
+          <EdgeClouds city={focused.node.city} />
+        </div>
 
         <SkyPanel
           title={panelTopic?.title ?? panelSec.title}

@@ -21,6 +21,7 @@ export const BlockCloud = memo(function BlockCloud({
   cell,
   solid = false,
   fill,
+  core,
   shadow = 1,
 }: ShapeOptions & {
   seed: string;
@@ -29,7 +30,7 @@ export const BlockCloud = memo(function BlockCloud({
   /** Shadow offset multiplier: higher clouds cast shadows further away. 0 = none. */
   shadow?: number;
 }) {
-  const s = cloudShape(seed, { cols, rows, solid, fill });
+  const s = cloudShape(seed, { cols, rows, solid, fill, core });
   const k = Math.min(cols / s.cols, rows / s.rows);
   const c = cell * k;
   const left = ((cols * cell - s.cols * c) / 2) - PAD * c;

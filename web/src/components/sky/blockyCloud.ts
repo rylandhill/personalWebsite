@@ -44,6 +44,9 @@ export type ShapeOptions = {
   solid?: boolean;
   /** Ambient windows: target share of filled cells. Default 0.5 (maps to ~30% coverage). */
   fill?: number;
+  /** Solid clouds: force a filled block in the middle, as fractions [w, h] of the shape, so
+   *  a label there always sits on white. The rest of the outline is the texture's own. */
+  core?: [number, number];
 };
 
 // ---- The texture, decoded once -------------------------------------------------------------
@@ -121,7 +124,7 @@ function allComponents(): Component[] {
 const shapeCache = new Map<string, CloudShape>();
 
 export function cloudShape(seed: string, o: ShapeOptions): CloudShape {
-  const key = `${seed}|${o.cols}|${o.rows}|${o.solid ? 1 : 0}|${o.fill ?? 0.5}`;
+  const key = `${seed}|${o.cols}|${o.rows}|${o.solid ? 1 : 0}|${o.fill ?? 0.5}|${o.core?.join(",") ?? ""}`;
   const hit = shapeCache.get(key);
   if (hit) return hit;
   const shape = o.solid ? bigCloud(seed, o) : windowCloud(seed, o);
@@ -139,6 +142,13 @@ function bigCloud(seed: string, o: ShapeOptions): CloudShape {
   const c = pool[hashString(seed) % pool.length];
   const grid = new Array<boolean>(c.w * c.h).fill(false);
   for (const [x, y] of c.cells) grid[y * c.w + x] = true;
+  if (o.core) {
+    const cw = Math.round(c.w * o.core[0]);
+    const ch = Math.round(c.h * o.core[1]);
+    const x0 = Math.floor((c.w - cw) / 2);
+    const y0 = Math.floor((c.h - ch) / 2);
+    for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) grid[y * c.w + x] = true;
+  }
   fillOut(grid, c.w, c.h, 0);
   return { cols: c.w, rows: c.h, body: runs(c.w, c.h, (x, y) => grid[y * c.w + x]) };
 }
