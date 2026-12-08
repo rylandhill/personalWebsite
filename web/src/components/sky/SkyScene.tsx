@@ -513,11 +513,17 @@ export function SkyScene({
         const prev = e.satVis.get(id) ?? 0;
         const vis = Math.abs(want - prev) < 0.002 ? want : prev + (want - prev) * ease;
         e.satVis.set(id, vis);
-        // While a topic is open its siblings fade out, so only the open one is left.
-        const reading = e.toKey.startsWith(`${id}/`) ? e.progress : 0;
+        // While a topic is open its siblings are hidden: they fade out as the camera flies
+        // in, and back in (with the same easing) as it returns to the section.
+        const opening = e.toKey.startsWith(`${id}/`);
+        const closing = !opening && e.travelling && e.fromKey.startsWith(`${id}/`);
         topics.forEach((t, i) => {
           const key = `${id}/${t.id}`;
-          const op = key === e.toKey ? vis : vis * (1 - reading);
+          const op = opening
+            ? key === e.toKey ? vis : vis * (1 - e.progress)
+            : closing
+              ? key === e.fromKey ? vis : vis * e.progress
+              : vis;
           const el = satEls.current.get(key);
           if (!el) return;
           const o = satOffset(i, topics.length, m);
