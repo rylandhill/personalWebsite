@@ -20,7 +20,8 @@ export function SkyPanel({
   title: string;
   icon?: IconName;
   summary?: string;
-  cityLabel: string;
+  /** City chip in the header (sections only; topic panels leave it out). */
+  cityLabel?: string;
   /** Pre-rendered <CloudContent blocks/> (rendered on the server). */
   content: ReactNode;
   open: boolean;
@@ -59,9 +60,11 @@ export function SkyPanel({
           </h2>
           {summary && <p className="mt-0.5 text-sm text-slate-600">{summary}</p>}
         </div>
-        <span className="ml-auto shrink-0 bg-[#eef0f3] px-2.5 py-1 text-[11px] uppercase tracking-wider text-slate-500">
-          {cityLabel}
-        </span>
+        {cityLabel ? (
+          <span className="ml-auto shrink-0 bg-[#eef0f3] px-2.5 py-1 text-[11px] uppercase tracking-wider text-slate-500">
+            {cityLabel}
+          </span>
+        ) : null}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 sm:px-8">
         {content}

@@ -794,7 +794,7 @@ export function SkyScene({
           title={panelTopic?.title ?? panelSec.title}
           icon={panelTopic ? panelTopic.icon : panelSec.icon}
           summary={panelTopic ? undefined : panelSec.summary}
-          cityLabel={getCity(panelSec.city).label}
+          cityLabel={panelTopic ? undefined : getCity(panelSec.city).label}
           content={contents[panelKey]}
           open={open}
           back={panelTopic ? { label: panelSec.title, onClick: () => go(panelSecId) } : undefined}
