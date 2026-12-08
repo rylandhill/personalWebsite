@@ -556,9 +556,12 @@ export function SkyScene({
 
       <FootageCredit />
 
-      <HideToggle hidden={bare} onToggle={() => setBare((b) => !b)} />
-
-      <PhotosButton open={photosOpen} onOpen={() => setPhotosOpen(true)} />
+      {/* Hide + images, side by side right of the credits "i". The row is laid out inline so
+          the two buttons stay together even if the stylesheet lags behind. */}
+      <div className="sky-hide fixed z-[60]" style={{ display: "flex", gap: 8 }}>
+        <HideToggle hidden={bare} onToggle={() => setBare((b) => !b)} />
+        <PhotosButton open={photosOpen} onOpen={() => setPhotosOpen(true)} />
+      </div>
       {photosOpen ? (
         <PhotoSlideshow
           key={focused.node.city}

@@ -131,7 +131,7 @@ body {
   transform: none;
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s;
 }
-/* Hide toggle: same chip as the credits button, just to its right. */
+/* Hide + images buttons: same chips as the credits button, in a row just to its right. */
 .sky-hide {
   left: 52px;
   bottom: 12px;
@@ -140,18 +140,6 @@ body {
   .sky-hide {
     top: 20px;
     left: 60px;
-    bottom: auto;
-  }
-}
-/* Images button: the same chip again, right of the hide toggle. */
-.sky-photos {
-  left: 92px;
-  bottom: 12px;
-}
-@media (min-width: 640px) {
-  .sky-photos {
-    top: 20px;
-    left: 100px;
     bottom: auto;
   }
 }

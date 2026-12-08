@@ -11,7 +11,7 @@ export function PhotosButton({ open, onOpen }: { open: boolean; onOpen: () => vo
   return (
     <button
       type="button"
-      className="sky-photos sky-credit-btn fixed z-[60]"
+      className="sky-credit-btn"
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-label="Photos from this city"
