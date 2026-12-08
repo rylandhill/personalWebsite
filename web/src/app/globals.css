@@ -46,45 +46,61 @@ body {
   background: linear-gradient(rgba(8, 16, 32, 0), rgba(8, 16, 32, 0.55));
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
-/* Section list: top-right column on desktop, a centred row along the top on phones. */
+/* Section list: one solid rounded box. Desktop: a column in the top-right, bottom-to-top in
+   the same order as the clouds (About at the bottom). Phones: one row along the top. */
 .sky-tabs {
   top: 12px;
-  left: 12px;
-  right: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 2px solid #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(12, 22, 40, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 6px 20px rgba(12, 22, 40, 0.25);
 }
-.sky-tabs ul {
-  flex-wrap: wrap;
-  justify-content: center;
+.sky-tabs li + li {
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
 }
 @media (min-width: 640px) {
   .sky-tabs {
     top: 20px;
     right: 20px;
     left: auto;
+    transform: none;
   }
   .sky-tabs ul {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+  .sky-tabs li + li {
+    border-left: 0;
+  }
+  /* column-reverse: every row except the visual top one gets a divider above it. */
+  .sky-tabs li:not(:last-child) {
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
   }
 }
 .sky-tab {
   position: relative;
   display: block;
   width: 100%;
-  padding: 7px 16px;
-  border: 2px solid #fff;
-  border-radius: 10px;
-  background: rgba(12, 22, 40, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  padding: 6px 9px;
   color: #fff;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s ease;
+}
+@media (min-width: 640px) {
+  .sky-tab {
+    padding: 8px 22px;
+    font-size: 14px;
+  }
 }
 .sky-tab[aria-current] {
   background: rgba(2, 105, 161, 0.78);
@@ -92,13 +108,13 @@ body {
 .sky-tab-label {
   transition: opacity 0.2s ease;
 }
-/* Covers the border too, so the filled state is one solid white shape. */
+/* The white fill with the name knocked out (shown on hover/focus). */
 .sky-tab-fill {
   position: absolute;
-  top: -2px;
-  left: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
