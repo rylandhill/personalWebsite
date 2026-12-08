@@ -85,7 +85,35 @@ export const clouds: CloudNode[] = [
           },
         ],
       },
-      { id: "skyblock-optimizer", title: "Skyblock Optimizer", blocks: [] },
+      {
+        id: "skyblock-optimizer",
+        title: "Skyblock Optimizer",
+        blocks: [
+          { type: "tags", tags: ["Python", "PuLP", "HiGHS", "scikit-learn", "DuckDB", "Streamlit"] },
+          {
+            type: "image",
+            src: "/projects/bazaar-flips.jpg",
+            alt: "Table of closed Bazaar flip positions: 48 closed, 47 profitable, +183,536,274 in-game coins realized, +65.1% return",
+            width: 1170,
+            height: 720,
+            href: "https://rylandhill.github.io/bazaar-flips/",
+            float: "right",
+          },
+          {
+            type: "text",
+            text: "This one's been 7 years in the making. When I first started playing Hypixel SkyBlock, I never thought I'd one day be exploiting its in-game market this hard. It's an optimizer for the Bazaar, the game's order-book market, that tells me which flips to run, how many units and at what prices.",
+          },
+          {
+            type: "list",
+            items: [
+              "Built a mixed-integer linear program (**PuLP**, HiGHS) that allocates a trading budget across 1,700+ market items under order-slot, daily-limit and per-scenario loss constraints",
+              "Sizes each order with a **scikit-learn** fill-probability model, trained on 5-minute price and volume history stored as Parquet and queried with DuckDB",
+              "Has realized 184M in-game coins over 48 closed positions so far, 47 of them profitable (a 65% return)",
+              "Advisory only: it recommends trades but never places orders or automates the game",
+            ],
+          },
+        ],
+      },
       {
         id: "github",
         title: "And More!",
