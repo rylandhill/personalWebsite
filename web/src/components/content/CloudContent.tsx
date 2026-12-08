@@ -77,7 +77,7 @@ function Links({ links }: Of<"links">) {
   );
 }
 
-function ImageBlock({ src, alt, caption, width, height, href, float }: Of<"image">) {
+function ImageBlock({ src, alt, caption, width, height, href, float, narrow }: Of<"image">) {
   const cls = "h-auto w-full rounded-xl shadow-sm ring-1 ring-sky-900/10";
   const img =
     width && height ? (
@@ -88,7 +88,9 @@ function ImageBlock({ src, alt, caption, width, height, href, float }: Of<"image
     );
   const link = href ? safeHref(href) : null;
   return (
-    <figure className={`space-y-1.5 ${float === "right" ? "sm:float-right sm:mb-2 sm:ml-5 sm:w-1/2" : ""}`}>
+    <figure
+      className={`space-y-1.5 ${float === "right" ? `sm:float-right sm:mb-2 sm:ml-5 ${narrow ? "sm:w-1/3" : "sm:w-1/2"}` : ""} ${narrow ? (float ? "max-sm:mx-auto max-sm:w-2/3" : "mx-auto w-1/2") : ""}`}
+    >
       {link ? (
         <a
           href={link}

@@ -55,7 +55,36 @@ export const clouds: CloudNode[] = [
     next: ["experience"],
     topics: [
       { id: "website", title: "This Website", shape: 6, blocks: [] },
-      { id: "nunki", title: "Nunki", blocks: [] },
+      {
+        id: "nunki",
+        title: "Nunki",
+        blocks: [
+          { type: "tags", tags: ["JavaScript", "Vite", "PWA", "Python", "Cloudflare Pages"] },
+          {
+            type: "image",
+            src: "/projects/nunki.jpg",
+            alt: "Nunki on a phone: Toronto's 499 places with search, area and type filters, and a shelter listing",
+            width: 600,
+            height: 997,
+            href: "https://nunki.ca",
+            float: "right",
+            narrow: true,
+          },
+          {
+            type: "text",
+            text: "This one's personal. It's the least technically complex thing here, but it's the one with the best shot at actually making a difference. Nunki is made for people who are struggling, whether that's sleeping rough or just getting by: it shows where to find a shelter, a meal or a washroom nearby, and it keeps working without a data plan, because not everyone has one.",
+          },
+          {
+            type: "list",
+            items: [
+              "Covers shelters, meals, washrooms and safe consumption sites across Vancouver, Toronto and Hamilton, plus plain-language guides on benefits, taxes, healthcare and jobs",
+              "Works fully offline after the first visit (a service worker saves the whole app and its data), with no logins and no tracking, deployed on **Cloudflare Pages**",
+              "**Python** scripts pull in city open data at build time and cross-check shelter listings against the federal National Service Provider List to catch bad entries",
+              "Anyone can suggest a missing place or a fix through a short Google Form",
+            ],
+          },
+        ],
+      },
       {
         id: "td-geospace",
         title: "TD Geospace",
