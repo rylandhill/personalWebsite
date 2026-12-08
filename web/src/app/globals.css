@@ -131,7 +131,7 @@ body {
   transform: none;
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s;
 }
-/* Hide + images buttons: same chips as the credits button, in a row just to its right. */
+/* Hide toggle: same chip as the credits button, just to its right. */
 .sky-hide {
   left: 52px;
   bottom: 12px;
@@ -141,43 +141,6 @@ body {
     top: 20px;
     left: 60px;
     bottom: auto;
-  }
-}
-/* Photo slideshow (CityPhotos.tsx). */
-.sky-slides {
-  animation: sky-slides-in 0.2s ease;
-}
-@keyframes sky-slides-in {
-  from {
-    opacity: 0;
-  }
-}
-.sky-slide-img {
-  max-height: calc(100dvh - 150px);
-}
-.sky-slide-nav {
-  position: absolute;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #fff;
-  border-radius: 12px;
-  background: rgba(12, 22, 40, 0.6);
-  color: #fff;
-  cursor: pointer;
-}
-.sky-slide-nav:hover,
-.sky-slide-nav:focus-visible {
-  background: #fff;
-  color: rgb(12 22 40);
-  outline: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sky-slides {
-    animation: none;
   }
 }
 /* Bare mode: .sky-ui (clouds, labels, panel, nav) fades out; only the city, the credits and

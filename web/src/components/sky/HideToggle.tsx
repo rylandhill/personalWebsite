@@ -1,12 +1,12 @@
 "use client";
 
-// "Just watch the city" toggle, beside the credits "i" (placed by .sky-tools in SkyScene). Hiding fades out every sky layer
+// "Just watch the city" toggle, beside the credits "i". Hiding fades out every sky layer
 // except the city backdrop, this button and the credits (see .sky-ui in globals.css).
 export function HideToggle({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
-      className="sky-credit-btn"
+      className="sky-hide sky-credit-btn fixed z-[60]"
       aria-pressed={hidden}
       aria-label={hidden ? "Show the site" : "Hide everything and watch the city"}
       title={hidden ? "Show" : "Hide"}

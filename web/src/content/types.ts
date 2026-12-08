@@ -11,7 +11,7 @@ export type CityId =
 
 export type IconName =
   | "github" | "linkedin" | "mail" | "globe" | "file" | "download"
-  | "play" | "external" | "code" | "briefcase" | "user" | "map-pin" | "music" | "image";
+  | "play" | "external" | "code" | "briefcase" | "user" | "map-pin" | "music";
 
 export type Block =
   | { type: "heading"; text: string; level?: 1 | 2 | 3 }
@@ -34,6 +34,3 @@ export type CloudNode = {
   next?: string[];         // ids of clouds this one links to (workflow edges); omit = linear order
   blocks: Block[];
 };
-
-/** One slideshow photo (see content/photos.ts, which builds these from public/photos/<city>/). */
-export type Photo = { src: string; alt: string; caption?: string };
