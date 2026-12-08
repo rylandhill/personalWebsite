@@ -139,7 +139,7 @@ function bigCloud(seed: string, o: ShapeOptions): CloudShape {
   const c = pool[hashString(seed) % pool.length];
   const grid = new Array<boolean>(c.w * c.h).fill(false);
   for (const [x, y] of c.cells) grid[y * c.w + x] = true;
-  fillHoles(grid, c.w, c.h);
+  fillOut(grid, c.w, c.h, 0);
   return { cols: c.w, rows: c.h, body: runs(c.w, c.h, (x, y) => grid[y * c.w + x]) };
 }
 
@@ -147,7 +147,7 @@ function bigCloud(seed: string, o: ShapeOptions): CloudShape {
 function windowCloud(seed: string, o: ShapeOptions): CloudShape {
   const { cols, rows } = o;
   const rand = seededRandom(hashString(seed));
-  const target = 0.18 + 0.24 * (o.fill ?? 0.5);
+  const target = 0.3 + 0.3 * (o.fill ?? 0.5);
   let best: { grid: boolean[]; score: number } | null = null;
   for (let attempt = 0; attempt < 16; attempt++) {
     const ox = Math.floor(rand() * W);
@@ -168,6 +168,7 @@ function windowCloud(seed: string, o: ShapeOptions): CloudShape {
     if (!best || score < best.score) best = { grid, score };
   }
   const g = best!.grid;
+  fillOut(g, cols, rows, 6);
   return { cols, rows, body: runs(cols, rows, (x, y) => g[y * cols + x]) };
 }
 
@@ -186,6 +187,69 @@ function runs(cols: number, rows: number, isOn: (x: number, y: number) => boolea
     }
   }
   return d;
+}
+
+/**
+ * Make a cloud read as one full mass while keeping its blocky outline: close gaps up to ~2
+ * cells (dilate then erode by one cell, 8-neighbour), fill enclosed holes, smooth one-cell
+ * spurs and notches, and drop specks smaller than `minSpeck` cells (0 = keep all).
+ */
+function fillOut(grid: boolean[], cols: number, rows: number, minSpeck: number) {
+  const at = (g: boolean[], x: number, y: number) => x >= 0 && y >= 0 && x < cols && y < rows && g[y * cols + x];
+  const step = (g: boolean[], keep: (x: number, y: number) => boolean) => {
+    const out = new Array<boolean>(cols * rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) out[y * cols + x] = keep(x, y);
+    return out;
+  };
+  const any8 = (g: boolean[], x: number, y: number) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (at(g, x + dx, y + dy)) return true;
+    return false;
+  };
+  const all8 = (g: boolean[], x: number, y: number) => {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        // Off-grid counts as filled so erosion doesn't eat cells along the window edge.
+        if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && !g[ny * cols + nx]) return false;
+      }
+    return true;
+  };
+  const dilated = step(grid, (x, y) => any8(grid, x, y));
+  let g = step(dilated, (x, y) => all8(dilated, x, y));
+  for (let i = 0; i < g.length; i++) g[i] = g[i] || grid[i];
+  fillHoles(g, cols, rows);
+  for (let pass = 0; pass < 2; pass++) {
+    const n4 = (x: number, y: number) =>
+      +at(g, x - 1, y) + +at(g, x + 1, y) + +at(g, x, y - 1) + +at(g, x, y + 1);
+    const cur = g;
+    g = step(cur, (x, y) => (at(cur, x, y) ? n4(x, y) >= 2 : n4(x, y) >= 3));
+  }
+  if (minSpeck > 0) dropSpecks(g, cols, rows, minSpeck);
+  for (let i = 0; i < grid.length; i++) grid[i] = g[i];
+}
+
+function dropSpecks(grid: boolean[], cols: number, rows: number, min: number) {
+  const seen = new Uint8Array(cols * rows);
+  for (let i = 0; i < grid.length; i++) {
+    if (!grid[i] || seen[i]) continue;
+    const comp: number[] = [];
+    const stack = [i];
+    seen[i] = 1;
+    while (stack.length) {
+      const j = stack.pop()!;
+      comp.push(j);
+      const x = j % cols;
+      const y = (j - x) / cols;
+      const nb = [x > 0 ? j - 1 : -1, x < cols - 1 ? j + 1 : -1, y > 0 ? j - cols : -1, y < rows - 1 ? j + cols : -1];
+      for (const k of nb) {
+        if (k < 0 || seen[k] || !grid[k]) continue;
+        seen[k] = 1;
+        stack.push(k);
+      }
+    }
+    if (comp.length < min) for (const j of comp) grid[j] = false;
+  }
 }
 
 function fillHoles(grid: boolean[], cols: number, rows: number) {
