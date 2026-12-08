@@ -37,8 +37,9 @@ function Text({ text }: Of<"text">) {
 
 function List({ items, ordered }: Of<"list">) {
   const Tag = ordered ? "ol" : "ul";
+  // clear-both: a list starts below a floated image (only text paragraphs wrap beside one).
   return (
-    <Tag className={`space-y-1.5 pl-5 leading-relaxed text-slate-700 marker:text-sky-500 ${ordered ? "list-decimal" : "list-disc"}`}>
+    <Tag className={`clear-both space-y-1.5 pl-5 leading-relaxed text-slate-700 marker:text-sky-500 ${ordered ? "list-decimal" : "list-disc"}`}>
       {items.map((item, i) => (
         <li key={i} className="pl-1"><RichText text={item} /></li>
       ))}

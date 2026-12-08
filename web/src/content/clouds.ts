@@ -69,7 +69,6 @@ export const clouds: CloudNode[] = [
             height: 875,
             href: "https://rylandhill.github.io/TDGeospace-map/",
             float: "right",
-            caption: "Existing branches in blue, recommended ones in green",
           },
           {
             type: "text",
