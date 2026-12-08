@@ -60,7 +60,7 @@ export const clouds: CloudNode[] = [
       { id: "skyblock-optimizer", title: "Skyblock Optimizer", blocks: [] },
       {
         id: "github",
-        title: "More on GitHub",
+        title: "And More!",
         blocks: [
           {
             type: "text",
