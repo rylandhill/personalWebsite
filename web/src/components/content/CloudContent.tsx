@@ -76,7 +76,7 @@ function Links({ links }: Of<"links">) {
   );
 }
 
-function ImageBlock({ src, alt, caption, width, height, href }: Of<"image">) {
+function ImageBlock({ src, alt, caption, width, height, href, float }: Of<"image">) {
   const cls = "h-auto w-full rounded-xl shadow-sm ring-1 ring-sky-900/10";
   const img =
     width && height ? (
@@ -87,14 +87,20 @@ function ImageBlock({ src, alt, caption, width, height, href }: Of<"image">) {
     );
   const link = href ? safeHref(href) : null;
   return (
-    <figure className="space-y-1.5">
+    <figure className={`space-y-1.5 ${float === "right" ? "sm:float-right sm:mb-2 sm:ml-5 sm:w-1/2" : ""}`}>
       {link ? (
         <a
           href={link}
           {...externalProps(link)}
-          className="block rounded-xl transition hover:opacity-90 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          className="group relative block rounded-xl transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
         >
           {img}
+          {/* On hover/focus: a dim veil and an "open" badge, so it reads as a link. */}
+          <span className="pointer-events-none absolute inset-0 rounded-xl bg-sky-950/0 transition group-hover:bg-sky-950/25 group-focus-visible:bg-sky-950/25" />
+          <span className="pointer-events-none absolute top-2 right-2 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-sky-900 opacity-0 shadow-md transition group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Icon name="external" size={13} className="shrink-0 text-sky-700" />
+            Open
+          </span>
           {opensNewTab(link) ? <span className="sr-only">(opens in a new tab)</span> : null}
         </a>
       ) : (
@@ -231,7 +237,9 @@ function BlockView({ block }: { block: Block }) {
 
 export function CloudContent({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="flex flex-col gap-4 text-base text-slate-700">
+    // Block flow (not flex) so a floated image lets the following blocks wrap round it;
+    // flow-root contains the float.
+    <div className="flow-root space-y-4 text-base text-slate-700">
       {blocks.map((block, i) => (
         <BlockView key={i} block={block} />
       ))}
