@@ -1,5 +1,5 @@
 import type { CloudNode } from "./types";
-import { downloads, staticUrl } from "./downloads";
+import { downloads } from "./downloads";
 
 // Site content. Inline formatting in text/list/caption strings: **bold**, *italic*, [label](url).
 // Order here is the default workflow order when `next` is omitted.
@@ -51,7 +51,7 @@ export const clouds: CloudNode[] = [
       {
         type: "file",
         label: "Resume (PDF)",
-        href: staticUrl("resume"),
+        href: `/${downloads.resume.slug}`,
         filename: downloads.resume.downloadName,
         sizeLabel: downloads.resume.sizeLabel,
       },
@@ -78,7 +78,7 @@ export const clouds: CloudNode[] = [
       { type: "heading", text: "Say hello", level: 1 },
       {
         type: "links",
-        links: [{ label: "Resume", href: "/resume", icon: "download" }],
+        links: [{ label: "Resume", href: "/resume", icon: "file" }],
       },
     ],
   },

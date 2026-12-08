@@ -13,7 +13,7 @@ export async function serveDownload(slug: DownloadSlug): Promise<Response> {
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": d.contentType,
-      "Content-Disposition": `attachment; filename="${d.downloadName}"`,
+      "Content-Disposition": `inline; filename="${d.downloadName}"`,
       "Content-Length": String(bytes.byteLength),
       "X-Content-Type-Options": "nosniff",
     },

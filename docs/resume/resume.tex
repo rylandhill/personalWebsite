@@ -1,0 +1,176 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+\usepackage{xcolor}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.85in}
+\addtolength{\evensidemargin}{-0.85in}
+\addtolength{\textwidth}{1.7in}
+\addtolength{\topmargin}{-0.8in}
+\addtolength{\textheight}{1.2in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-10pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+% {title}{dates}{company}{location}{stack}: company bold, | separators, stack italic
+\newcommand{\resumeJobHeading}[5]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \multicolumn{2}{l}{\small\textbf{#3} $|$ #4 $|$ \textit{#5}} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{1.0\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.18in, itemsep=0pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\begin{center}
+    \textbf{\Huge \scshape Ryland Hill} \\ \vspace{1pt}
+    \small 705-351-4591 $|$ {r5hill@uwaterloo.ca} $|$
+    \href{https://www.linkedin.com/in/ryland-hill-0879b0349}{\underline{www.linkedin.com/in/ryland-hill-0879b0349}} $|$
+    \href{https://github.com/rylandhill}{\underline{github.com/rylandhill}}
+\end{center}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeJobHeading
+      {Software Engineer}{September-December 2026}
+      {OpsLevel}{Toronto, ON}{Ruby on Rails, Vue, GraphQL, MySQL, Redis, Docker, Kubernetes, monolith}
+\resumeItemListStart
+  \resumeItem{Built webhook and internal-event triggers that start customer workflows automatically, shipping webhooks in a visual workflow builder (\textbf{Rails}, Vue 3) and designing internal events for 0.5M--5M production events a day}
+
+  \resumeItem{Shipped a \textbf{Temporal} workflow step that lets teams run Anthropic Managed Agents inside OpsLevel workflows, through an HTTP integration the team later extended to Cursor Cloud Agents}
+
+  \resumeItem{Cut a slow \textbf{GraphQL} query from 2.7 s to 0.4 s (about 7x) by parallelizing S3 downloads, found with Datadog and Sentry}
+
+  \resumeItem{Traced inefficiencies in our AI coding agent with A/B \textbf{LLM evals} and updated its system prompt, cutting runtime and cost 31\% at equivalent quality}
+
+  \resumeItem{Upgraded the harness behind our production AI coding agent to a new major version, rebuilding its \textbf{Docker} images for Kubernetes and its Rails integration}
+\resumeItemListEnd
+
+    \resumeJobHeading
+      {Software Engineer}{May-August 2025 \& January-April 2026}
+      {Vidigami}{Vancouver, BC}{TypeScript, Node.js, React, GraphQL, PostgreSQL, MongoDB, Redis, serverless microservices}
+\resumeItemListStart
+  \resumeItem{Owned multi-factor authentication end to end as sole engineer across 4 repositories (auth server, web app, API, admin tool), letting each school organization require it for its users with \textbf{Redis}-backed one-time codes}
+
+  \resumeItem{Led the authorization re-architecture that moved permission checks out of 39 PostgreSQL functions and about 38 model wrappers into one declarative \textbf{GraphQL} schema directive}
+
+  \resumeItem{Built a serverless pipeline that computes about 30 customer-health metrics for 370+ school organizations for the customer success team, running as a per-organization \textbf{AWS Lambda} fan-out}
+
+  \resumeItem{Built a DataLoader layer in \textbf{TypeScript} so the GraphQL API could move off legacy SQL functions onto Node.js microservices without N+1 queries, backed by 91 tests including 23 against a real database}
+
+  \resumeItem{Let school admins set access, links and deletion for many pages in one action instead of page by page (\textbf{React}, GraphQL)}
+\resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Projects}
+    \resumeSubHeadingListStart
+        \resumeProjectHeading
+          {\textbf{Bazaar Flip Optimizer} $|$ \emph{Python, PuLP, HiGHS, scikit-learn, DuckDB, Streamlit}}{\href{https://rylandhill.github.io/bazaar-flips/}{\underline{closed positions}}}
+          \resumeItemListStart
+            \resumeItem{Built a mixed-integer linear program (\textbf{PuLP}, HiGHS) with binary item picks and integer order counts that allocates a trading budget across 1,700+ market items, maximizing expected profit under order-slot, daily-limit and per-scenario loss constraints}
+            \resumeItem{Earned 180M in-game coins over 6 weeks of live trading on its recommendations, with 47 of 48 closed positions profitable (65\% return), by sizing quantity tranches with a \textbf{scikit-learn} fill-probability model}
+          \resumeItemListEnd
+        \resumeProjectHeading
+          {\textbf{TD Geospace} $|$ \emph{Python, PostGIS, XGBoost, Optuna, GeoPandas, Folium}}{\href{https://rylandhill.github.io/TDGeospace-map/}{\underline{live map}}}
+          \resumeItemListStart
+            \resumeItem{Built a Python/\textbf{PostGIS} system that forecasts 2026 population for 3,460 Toronto census areas with XGBoost (cross-validated R\textsuperscript{2} about 0.85) and recommends new bank-branch sites}
+            \resumeItem{Shrank the distance matrix from 1.8 TB to 13.6 GB by splitting the city into about 500K demand points with area centroids as candidate sites; a \textbf{P-Median} solver cut average distance to the nearest branch from 860 m to 803 m}
+          \resumeItemListEnd
+        \resumeProjectHeading
+          {\textbf{Nunki} $|$ \emph{JavaScript, Vite, Service Workers, Python, Cloudflare Pages}}{\href{https://nunki.ca}{\underline{nunki.ca}}}
+          \resumeItemListStart
+            \resumeItem{Built and deployed to \textbf{Cloudflare Pages} an offline-first web app listing shelters, meals and washrooms in 3 cities, with a service worker that keeps it working without a connection and no logins or tracking}
+            \resumeItem{Wrote \textbf{Python} scripts that pull city open data into static JSON at build time and cross-check shelter records against the federal National Service Provider List to catch bad listings}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0in, label={}]
+    \small{\item{
+     \textbf{Languages}{: TypeScript, JavaScript, Python, Ruby, Java, SQL (PostgreSQL, MySQL), NoSQL (MongoDB, Redis), Bash, C/C++} \\
+     \textbf{Frameworks \& Libraries}{: React, Vue, Node.js, Express, GraphQL, Ruby on Rails, Apollo Client, Prisma, Flask, Jest, Vitest} \\
+     \textbf{Infrastructure \& Tools}{: AWS (Lambda, EventBridge, S3, SNS, CloudWatch, OpenSearch), Docker, Kubernetes, Temporal, Linux, Datadog, Sentry, CI/CD, Git} \\
+     \textbf{AI \& Agents}{: Anthropic Managed Agents API, LLM evaluations, MCP servers, Claude Code, Cursor cloud agents}
+    }}
+ \end{itemize}
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {University of Waterloo}{Waterloo, ON}
+      {Bachelor of Software Engineering - Honours}{2024-2028}
+  \resumeSubHeadingListEnd
+
+\end{document}

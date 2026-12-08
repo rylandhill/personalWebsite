@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { downloads } from "@/content/downloads";
 import type { Block } from "@/content/types";
 import { Icon } from "./Icon";
 import { RichText, isExternal, safeHref } from "./RichText";
@@ -11,8 +12,15 @@ import { VideoEmbed } from "./VideoEmbed";
 
 type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
 
+// Download routes (e.g. /resume) serve the file inline, so open them in a new tab like external links.
+const downloadRoutes = new Set(Object.values(downloads).map((d) => `/${d.slug}`));
+
+function opensNewTab(href: string) {
+  return isExternal(href) || downloadRoutes.has(href);
+}
+
 function externalProps(href: string) {
-  return isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  return opensNewTab(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
 }
 
 function Heading({ text, level = 2 }: Of<"heading">) {
@@ -44,7 +52,7 @@ function Links({ links }: Of<"links">) {
       {links.map((l, i) => {
         const href = safeHref(l.href);
         if (!href) return null;
-        const ext = isExternal(href);
+        const ext = opensNewTab(href);
         return (
           <li key={i}>
             <a
@@ -107,7 +115,9 @@ function FileCard({ label, href, filename, sizeLabel, description }: Of<"file">)
   return (
     <a
       href={safe}
-      download={filename ?? true}
+      target="_blank"
+      rel="noopener"
+      title={filename}
       className="group flex items-center gap-4 rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-sky-900/10 transition hover:bg-white hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 ring-1 ring-sky-900/5">
@@ -119,8 +129,8 @@ function FileCard({ label, href, filename, sizeLabel, description }: Of<"file">)
         {sizeLabel ? <span className="mt-0.5 block text-xs text-slate-500">{sizeLabel}</span> : null}
       </span>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition group-hover:bg-sky-700">
-        <Icon name="download" size={16} />
-        <span className="sr-only">Download</span>
+        <Icon name="external" size={16} />
+        <span className="sr-only">(opens in a new tab)</span>
       </span>
     </a>
   );
