@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import type { CloudNode } from "@/content/types";
 import { getCity } from "@/components/city/cityMaps";
-import type { SkyGraph } from "./graph";
 import { SkyIcon } from "./icons";
 
 // The focused cloud, opened: a near-opaque, blocky card sitting on the big cloud that frames
@@ -13,17 +12,12 @@ export function SkyPanel({
   node,
   content,
   open,
-  graph,
-  onGo,
 }: {
   node: CloudNode;
   /** Pre-rendered <CloudContent blocks/> for this node (rendered on the server). */
   content: ReactNode;
   open: boolean;
-  graph: SkyGraph;
-  onGo: (id: string) => void;
 }) {
-  const onward = (graph.out.get(node.id) ?? []).map((id) => graph.byId.get(id)!.node);
   return (
     <section
       aria-labelledby="sky-panel-title"
@@ -51,23 +45,6 @@ export function SkyPanel({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 sm:px-8">
         {content}
       </div>
-      {onward.length > 0 && (
-        <footer className="sky-rim flex flex-wrap items-center gap-2 border-t-2 px-6 py-3 text-sm sm:px-8">
-          <span className="text-slate-500">Drift up to</span>
-          {onward.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              onClick={() => onGo(n.id)}
-              className="inline-flex items-center gap-1.5 rounded-sm bg-sky-600 px-3 py-1 font-medium text-white shadow-[2px_2px_0_rgba(15,40,80,0.3)] transition-colors hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-            >
-              <SkyIcon name={n.icon} className="h-3.5 w-3.5" />
-              {n.title}
-              <span aria-hidden>↑</span>
-            </button>
-          ))}
-        </footer>
-      )}
     </section>
   );
 }

@@ -172,6 +172,9 @@ export function SkyScene({
   const focused = graph.byId.get(focusedId)!;
 
   const [arrivedId, setArrivedId] = useState<string | null>(null);
+  // The cloud whose content the panel shows: the last one landed on. Unlike arrivedId it is
+  // not cleared when a new hop starts, so the closing panel fades out with its own content.
+  const [shownId, setShownId] = useState<string | null>(null);
   // A new target (click, keys, or browser Back/Forward mid-flight) cancels any earlier arrival:
   // otherwise going back to the cloud you just left re-opens its panel at once while the
   // camera is still flying there, and the cloud shows twice until the two meet.
@@ -260,7 +263,10 @@ export function SkyScene({
     store.set({ city: p.node.city, drift: store.get().drift, progress: e.progress });
   }, [focusedId, store]);
 
-  const onArrive = useEffectEvent((id: string) => setArrivedId(id));
+  const onArrive = useEffectEvent((id: string) => {
+    setArrivedId(id);
+    setShownId(id);
+  });
 
   // The animation loop.
   useEffect(() => {
@@ -430,7 +436,7 @@ export function SkyScene({
   }, []);
 
   const open = arrivedId === focusedId;
-  const panelNode = graph.byId.get(arrivedId ?? focusedId)?.node ?? focused.node;
+  const panelNode = graph.byId.get(shownId ?? focusedId)?.node ?? focused.node;
 
   const ambient = (list: Ambient[], els: RefObject<(HTMLElement | null)[]>, shadow: number) =>
     list.map((c, i) => (
@@ -510,7 +516,7 @@ export function SkyScene({
 
       <EdgeClouds city={focused.node.city} />
 
-      <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} graph={graph} onGo={go} />
+      <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} />
 
       <SkyNav graph={graph} focusedId={focusedId} onGo={go} />
 
