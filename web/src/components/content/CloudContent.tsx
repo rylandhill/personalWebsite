@@ -76,15 +76,29 @@ function Links({ links }: Of<"links">) {
   );
 }
 
-function ImageBlock({ src, alt, caption, width, height }: Of<"image">) {
+function ImageBlock({ src, alt, caption, width, height, href }: Of<"image">) {
   const cls = "h-auto w-full rounded-xl shadow-sm ring-1 ring-sky-900/10";
+  const img =
+    width && height ? (
+      <Image src={src} alt={alt} width={width} height={height} sizes="(max-width: 768px) 100vw, 640px" className={cls} />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element -- no intrinsic size given; next/image requires one
+      <img src={src} alt={alt} loading="lazy" decoding="async" className={cls} />
+    );
+  const link = href ? safeHref(href) : null;
   return (
     <figure className="space-y-1.5">
-      {width && height ? (
-        <Image src={src} alt={alt} width={width} height={height} sizes="(max-width: 768px) 100vw, 640px" className={cls} />
+      {link ? (
+        <a
+          href={link}
+          {...externalProps(link)}
+          className="block rounded-xl transition hover:opacity-90 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        >
+          {img}
+          {opensNewTab(link) ? <span className="sr-only">(opens in a new tab)</span> : null}
+        </a>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element -- no intrinsic size given; next/image requires one
-        <img src={src} alt={alt} loading="lazy" decoding="async" className={cls} />
+        img
       )}
       {caption ? <figcaption className="text-center text-sm text-slate-600"><RichText text={caption} /></figcaption> : null}
     </figure>

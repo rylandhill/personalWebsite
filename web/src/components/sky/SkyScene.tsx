@@ -777,7 +777,12 @@ export function SkyScene({
                   tabIndex={-1}
                   aria-label={`${t.title} (${p.node.nav ?? p.node.title})`}
                   ref={setRef(satEls, key)}
-                  onClick={() => go(key)}
+                  onClick={(ev) => {
+                    // A mouse/touch click (detail > 0) shouldn't leave focus here: pressing
+                    // Esc later would light up the keyboard focus ring. Keyboard opens keep it.
+                    if (ev.detail > 0) ev.currentTarget.blur();
+                    go(key);
+                  }}
                   className="sky-cloud sky-sat group absolute left-0 top-0 cursor-pointer will-change-transform"
                   style={{ width: CLOUD_W, height: CLOUD_H, transformOrigin: "50% 50%", opacity: 0, visibility: "hidden" }}
                 >

@@ -56,7 +56,35 @@ export const clouds: CloudNode[] = [
     topics: [
       { id: "website", title: "This Website", shape: 6, blocks: [] },
       { id: "nunki", title: "Nunki", blocks: [] },
-      { id: "td-geospace", title: "TD Geospace", blocks: [] },
+      {
+        id: "td-geospace",
+        title: "TD Geospace",
+        blocks: [
+          {
+            type: "text",
+            text: "A data project that asks where in Toronto new bank branches would do the most good, by forecasting where people will live and placing branches closer to them.",
+          },
+          {
+            type: "list",
+            items: [
+              "Forecasts 2026 population for 3,460 Toronto census areas with **XGBoost**, tuned with Optuna and time-series cross-validation (cross-validated R² of about 0.85)",
+              "Splits the city into about 500K demand points and uses area centroids as candidate sites, shrinking the distance matrix from 1.8 TB to 13.6 GB",
+              "A P-Median solver picks 5 new branch sites, cutting the average distance to the nearest branch from 860 m to 803 m",
+              "Built in Python on **PostGIS** and GeoPandas, with an interactive Folium map of the results",
+            ],
+          },
+          {
+            type: "image",
+            src: "/projects/td-geospace-map.jpg",
+            alt: "Map of Toronto showing existing bank branches in blue, 5 recommended new branches in green, and a red-shaded service gradient",
+            width: 1400,
+            height: 875,
+            href: "https://rylandhill.github.io/TDGeospace-map/",
+            caption: "The results map: existing branches in blue, recommended ones in green. [Open the live map](https://rylandhill.github.io/TDGeospace-map/)",
+          },
+          { type: "tags", tags: ["Python", "PostGIS", "XGBoost", "Optuna", "GeoPandas", "Folium"] },
+        ],
+      },
       { id: "skyblock-optimizer", title: "Skyblock Optimizer", blocks: [] },
       {
         id: "github",

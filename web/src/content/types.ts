@@ -18,7 +18,7 @@ export type Block =
   | { type: "text"; text: string }                       // plain paragraph; supports **bold**, *italic*, [link](url)
   | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "links"; links: { label: string; href: string; icon?: IconName }[] }
-  | { type: "image"; src: string; alt: string; caption?: string; width?: number; height?: number } // width/height (intrinsic px) optional: reserve layout space, avoid shift
+  | { type: "image"; src: string; alt: string; caption?: string; width?: number; height?: number; href?: string } // width/height (intrinsic px) optional: reserve layout space, avoid shift; href makes the image a link
   | { type: "video"; source: "youtube" | "vimeo" | "file"; src: string; title: string; poster?: string }
   | { type: "file"; label: string; href: string; filename?: string; sizeLabel?: string; description?: string }
   | { type: "tags"; tags: string[] }
