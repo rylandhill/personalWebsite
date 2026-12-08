@@ -487,13 +487,7 @@ export function SkyScene({
 
       <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} graph={graph} onGo={go} />
 
-      <SkyNav
-        graph={graph}
-        focusedId={focusedId}
-        prevId={prevId}
-        nextId={nextId}
-        onGo={go}
-      />
+      <SkyNav graph={graph} focusedId={focusedId} onGo={go} />
 
       <FootageCredit />
 

@@ -46,12 +46,82 @@ body {
   background: linear-gradient(rgba(8, 16, 32, 0), rgba(8, 16, 32, 0.55));
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
-.sky-dock {
-  bottom: calc(var(--sky-foot) + 12px);
+/* Section list: top-right column on desktop, a centred row along the top on phones. */
+.sky-tabs {
+  top: 12px;
+  left: 12px;
+  right: 12px;
+}
+.sky-tabs ul {
+  flex-wrap: wrap;
+  justify-content: center;
 }
 @media (min-width: 640px) {
-  .sky-dock {
-    bottom: calc(var(--sky-foot) + 20px);
+  .sky-tabs {
+    top: 20px;
+    right: 20px;
+    left: auto;
+  }
+  .sky-tabs ul {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.sky-tab {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 7px 16px;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: rgba(12, 22, 40, 0.22);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.sky-tab[aria-current] {
+  background: rgba(255, 255, 255, 0.24);
+}
+.sky-tab-label {
+  transition: opacity 0.2s ease;
+}
+/* Covers the border too, so the filled state is one solid white shape. */
+.sky-tab-fill {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  font: inherit;
+}
+.sky-tab-fill text {
+  font: inherit;
+}
+.sky-tab:hover .sky-tab-fill,
+.sky-tab:focus-visible .sky-tab-fill {
+  opacity: 1;
+}
+.sky-tab:hover .sky-tab-label,
+.sky-tab:focus-visible .sky-tab-label {
+  opacity: 0;
+}
+.sky-tab:focus-visible {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-tab-fill,
+  .sky-tab-label {
+    transition: none;
   }
 }
 
@@ -158,7 +228,7 @@ body {
     left: 12px;
     right: 12px;
     top: 29dvh;
-    bottom: calc(var(--sky-foot) + 68px);
+    bottom: calc(var(--sky-foot) + 12px);
     width: auto;
     max-height: none;
     transform: translateY(-16px) scale(0.97);
