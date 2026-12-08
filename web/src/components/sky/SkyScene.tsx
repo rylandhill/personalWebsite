@@ -21,6 +21,7 @@ import { seededRandom } from "./blockyCloud";
 import { SkyIcon } from "./icons";
 import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
+import { EdgeClouds } from "./EdgeClouds";
 
 /*
  * How the sky works
@@ -427,8 +428,6 @@ export function SkyScene({
         <BackdropDriver store={store} />
       </div>
 
-      <div className="sky-edge-haze sky-edge-haze-l" aria-hidden />
-      <div className="sky-edge-haze sky-edge-haze-r" aria-hidden />
 
       <div className="sky-stage absolute inset-0 z-10 pointer-events-none" aria-hidden>
         {ambient(lowClouds, lowEls, 0.6)}
@@ -484,6 +483,8 @@ export function SkyScene({
       <div className="sky-stage absolute inset-0 z-30 pointer-events-none" aria-hidden>
         {ambient(highClouds, highEls, 2.4)}
       </div>
+
+      <EdgeClouds city={focused.node.city} />
 
       <SkyPanel node={panelNode} content={contents[panelNode.id]} open={open} graph={graph} onGo={go} />
 
