@@ -33,7 +33,7 @@ export const clouds: CloudNode[] = [
         id: "hobbies",
         title: "Hobbies",
         blocks: [
-          { type: "text", text: "As much fun as co-op search is, that can't be all I do." },
+          { type: "text", text: "As much fun as co-op search is, that can't be all I do!" },
           {
             type: "list",
             items: [
