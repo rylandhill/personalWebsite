@@ -17,7 +17,6 @@ export const clouds: CloudNode[] = [
       {
         id: "bio",
         title: "Bio",
-        icon: "user",
         blocks: [
           { type: "text", text: "Hi! I'm Ryland Hill, a Software Engineering student at the University of Waterloo." },
           {
@@ -33,7 +32,6 @@ export const clouds: CloudNode[] = [
       {
         id: "hobbies",
         title: "Hobbies",
-        icon: "heart",
         blocks: [
           { type: "text", text: "As much fun as co-op search is, that can't be all I do." },
           {
