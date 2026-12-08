@@ -137,7 +137,6 @@ body {
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  border: 2px solid #fff;
   border-radius: 12px;
   overflow: hidden;
   background: rgba(12, 22, 40, 0.5);
