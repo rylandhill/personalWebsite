@@ -54,7 +54,35 @@ export const clouds: CloudNode[] = [
     city: "toronto",
     next: ["experience"],
     topics: [
-      { id: "website", title: "This Website", shape: 6, blocks: [] },
+      {
+        id: "website",
+        title: "This Website",
+        shape: 6,
+        blocks: [
+          { type: "tags", tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Minecraft", "Vercel"] },
+          {
+            type: "image",
+            src: "/projects/website-home.jpg",
+            alt: "This site's home screen: the Ryland Hill cloud with Bio and Hobbies clouds, over Minecraft footage of Carmel, Indiana",
+            width: 1400,
+            height: 875,
+            float: "right",
+          },
+          {
+            type: "text",
+            text: "You're looking at it! The cities drifting by underneath the clouds are all the places I've lived in the past 3 years, rebuilt block by block in Minecraft, and I can't wait to add more.",
+          },
+          {
+            type: "list",
+            items: [
+              "Each city is generated from real OpenStreetMap data with **Arnis**, then explored in Minecraft Java with Fabric mods: Sodium for performance, Iris for shaders and Distant Horizons so the view stretches out to the horizon",
+              "The footage is a top-down flyover driven by a small datapack, recorded with **Flashback** and encoded with ffmpeg into seamless looping AV1 and H.264 videos",
+              "The site itself is **Next.js** and React with TypeScript and Tailwind CSS. The clouds are drawn in code and the camera is a hand-rolled animation loop, no animation libraries",
+              "Deployed on **Vercel**",
+            ],
+          },
+        ],
+      },
       {
         id: "nunki",
         title: "Nunki",
