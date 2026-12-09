@@ -339,6 +339,21 @@ export const clouds: CloudNode[] = [
         cover: "/music/how-to-friend-love-freefall.jpg",
         blocks: [
           { type: "image", src: "/music/how-to-friend-love-freefall.jpg", alt: "How to: Friend, Love, Freefall by Rainbow Kitten Surprise, album cover", width: 480, height: 480, float: "right", narrow: true },
+          {
+            type: "text",
+            text: "An interesting album. Far from perfect, but the songs that hit get you right where you live. Something about the sound and feel of this album just makes me feel understood, like it was written for me. This is an album I haven't been able to stop coming back to for over a year, and I hope to never properly step away from it. It's unique, it's fresh, it's real. This kind of sound isn't one you hear elsewhere, and it makes the music feel authentic and beautiful.",
+          },
+          { type: "heading", text: "Favourite songs", level: 3 },
+          { type: "list", items: ["Mission to Mars", "It's Called: Freefall", "Moody Orange", "Hide", "Painkillers"] },
+        ],
+      },
+      {
+        id: "is-this-it",
+        title: "Is This It",
+        subtitle: "The Strokes",
+        cover: "/music/is-this-it.jpg",
+        blocks: [
+          { type: "image", src: "/music/is-this-it.jpg", alt: "Is This It by The Strokes, album cover", width: 480, height: 480, float: "right", narrow: true },
           // Your thoughts on the album go here, e.g. { type: "text", text: "..." }
         ],
       },
