@@ -309,7 +309,12 @@ export const clouds: CloudNode[] = [
         cover: "/music/wish-you-were-here.jpg",
         blocks: [
           { type: "image", src: "/music/wish-you-were-here.jpg", alt: "Wish You Were Here by Pink Floyd, album cover", width: 480, height: 480, float: "right", narrow: true },
-          // Your thoughts on the album go here, e.g. { type: "text", text: "..." }
+          {
+            type: "text",
+            text: "This album could be on here just for the title track. I honestly cannot fathom how a human can create this kind of art; it's perfect. Shine On You Crazy Diamond (both of them) are amazing boundary tracks, keeping the listener firmly in place for the full length of the album. Welcome to the Machine feels like an actual introduction: you've been brought into the album, and now it's time for you to hear the message. Have a Cigar is a great analysis of fame and the music industry: you've been welcomed into the machine of stardom, now enjoy your ‘happiness’. Wish You Were Here breaks that all down: you can have everything you ever thought you wanted, but still miss that one thing. Perfect album.",
+          },
+          { type: "heading", text: "Favourite songs", level: 3 },
+          { type: "text", text: "All of them, but Wish You Were Here is the best." },
         ],
       },
       {
