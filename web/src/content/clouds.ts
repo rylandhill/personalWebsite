@@ -210,7 +210,26 @@ export const clouds: CloudNode[] = [
           },
         ],
       },
-      { id: "vidigami-2", title: "Vidigami Term 2", blocks: [] },
+      {
+        id: "vidigami-2",
+        title: "Vidigami Term 2",
+        blocks: [
+          { type: "tags", tags: ["TypeScript", "Node.js", "GraphQL", "Redis", "AWS EventBridge", "AWS Lambda"] },
+          {
+            type: "text",
+            text: "I got a taste, and didn't get enough. I came back to Vidigami a sophomore, and it was a completely new experience. I referred a friend of mine in software engineering, and we both got to work together on countless more projects. Having familiarity with the architecture as well as the team allowed me to be a much more impressive developer, and I got an insight into what it's like to have worked at a company for a long time. I was able to make more informed decisions with context going back months, I could participate in code reviews and architectural conversations, and I had a much higher level of trust with my managers. I forgot I was an intern half the time. I couldn't be more grateful for everything Vidigami taught me.",
+          },
+          {
+            type: "list",
+            items: [
+              "Owned multi-factor authentication end to end as the sole engineer across 4 repositories (auth server, web app, API and admin tool), letting each school require it for its users, with one-time codes stored in **Redis**",
+              "Wrote 17 of the 18 commits on a request-scoped DataLoader layer that batches and de-duplicates calls behind nested **GraphQL** resolvers, getting rid of N+1 queries, backed by 91 tests",
+              "Built an event-driven scheduler on **AWS EventBridge** and Lambda for delayed jobs like school-year rollovers, with an idempotent worker so duplicate or stale events do nothing",
+              "Reviewed and approved 95 of my teammates' pull requests",
+            ],
+          },
+        ],
+      },
       { id: "opslevel", title: "OpsLevel", blocks: [] },
       {
         id: "tech",
