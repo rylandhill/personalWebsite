@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { downloads } from "@/content/downloads";
+import { TECH, onBrand } from "@/content/tech";
 import type { Block } from "@/content/types";
 import { Icon } from "./Icon";
 import { RichText, isExternal, safeHref } from "./RichText";
@@ -171,6 +172,43 @@ function Tags({ tags }: Of<"tags">) {
   );
 }
 
+// Icon-only tiles, monochrome at rest; hover (or tap/focus) fills each with its own brand colour,
+// with a blocky offset shadow, and pops its name up above it (styles: .tech-tile in globals.css).
+function TechGrid({ groups }: Of<"tech">) {
+  return (
+    <div className="space-y-4">
+      {groups.map((g) => (
+        <section key={g.label} aria-label={g.label}>
+          <h3 className="mb-2 text-xs font-semibold tracking-wide text-sky-900 uppercase">{g.label}</h3>
+          <ul className="flex flex-wrap gap-2">
+            {g.items.map((id) => {
+              const t = TECH[id];
+              return (
+                <li
+                  key={id}
+                  tabIndex={0}
+                  aria-label={t.label}
+                  className="tech-tile"
+                  style={{ "--brand": `#${t.hex}`, "--on": onBrand(t.hex) } as React.CSSProperties}
+                >
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="tech-icon">
+                    {"stroke" in t && t.stroke ? (
+                      <path d={t.path} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                    ) : (
+                      <path d={t.path} fill="currentColor" />
+                    )}
+                  </svg>
+                  <span className="tech-label" aria-hidden="true">{t.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function Albums({ albums }: Of<"albums">) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
@@ -231,6 +269,7 @@ function BlockView({ block }: { block: Block }) {
     case "file": return <FileCard {...block} />;
     case "tags": return <Tags {...block} />;
     case "albums": return <Albums {...block} />;
+    case "tech": return <TechGrid {...block} />;
     default: {
       const never: never = block;
       return never;

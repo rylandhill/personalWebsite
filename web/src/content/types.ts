@@ -1,3 +1,5 @@
+import type { TechId } from "./tech";
+
 // Shared content contract between the sky/cloud workflow and the content renderers.
 // Sky code (src/components/sky) reads CloudNode[]; content code (src/components/content)
 // renders Block[]. Change this file deliberately: both sides depend on it.
@@ -22,6 +24,8 @@ export type Block =
   | { type: "video"; source: "youtube" | "vimeo" | "file"; src: string; title: string; poster?: string }
   | { type: "file"; label: string; href: string; filename?: string; sizeLabel?: string; description?: string }
   | { type: "tags"; tags: string[] }
+  // Groups of technology tiles (icons from src/content/tech.ts) that light up in their brand colour on hover.
+  | { type: "tech"; groups: { label: string; items: TechId[] }[] }
   // A grid of album cards. cover: a path under public/, e.g. "/music/blonde.jpg" (square art).
   | { type: "albums"; albums: { title: string; artist: string; year?: number; cover?: string; why?: string; href?: string }[] };
 

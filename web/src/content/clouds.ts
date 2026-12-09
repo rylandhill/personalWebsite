@@ -212,6 +212,31 @@ export const clouds: CloudNode[] = [
       },
       { id: "vidigami-2", title: "Vidigami Term 2", blocks: [] },
       { id: "opslevel", title: "OpsLevel", blocks: [] },
+      {
+        id: "tech",
+        title: "Tech Stack",
+        blocks: [
+          {
+            type: "tech",
+            groups: [
+              { label: "Languages", items: ["typescript", "javascript", "python", "ruby", "java", "bash", "c", "cpp"] },
+              { label: "Frontend", items: ["react", "vue", "next", "tailwind", "apollo", "mui", "vite", "capacitor", "pwa"] },
+              { label: "Backend", items: ["node", "express", "graphql", "rails", "prisma", "flask", "sidekiq", "temporal"] },
+              {
+                label: "Data & ML",
+                items: ["postgresql", "mysql", "mongodb", "redis", "opensearch", "elasticsearch", "duckdb", "parquet", "sklearn", "geopandas", "optuna", "jupyter", "streamlit"],
+              },
+              {
+                label: "Infrastructure",
+                items: ["aws", "docker", "kubernetes", "flux", "linux", "serverless", "cloudflarepages", "vercel", "datadog", "sentry"],
+              },
+              { label: "Tools", items: ["git", "github", "gitlab", "bitbucket", "jest", "vitest", "jira", "confluence", "linear"] },
+              { label: "AI", items: ["claudecode", "cursor", "copilot", "zed", "opencode", "mcp"] },
+              { label: "Concepts", items: ["api", "microservices", "distributed", "pipelines", "auth", "optimization"] },
+            ],
+          },
+        ],
+      },
       { id: "coming-soon", title: "Coming Soon...", blocks: [{ type: "text", text: "Please?" }] },
     ],
   },
