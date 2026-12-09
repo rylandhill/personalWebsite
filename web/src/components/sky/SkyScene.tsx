@@ -198,6 +198,8 @@ function setRef(map: RefObject<Map<string, HTMLElement>>, key: string) {
 }
 
 const hasTopics = (n: CloudNode) => (n.topics?.length ?? 0) > 0;
+// Drawn as a titled cloud (title, city, tagline, link; no section panel): has topics or a link.
+const titled = (n: CloudNode) => hasTopics(n) || !!n.link;
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -483,7 +485,7 @@ export function SkyScene({
         // During a hop only the clouds at either end grow and shrink; the ones flown past
         // keep their far size instead of zooming in and back out.
         const near = ends(id) ? clamp(1 - d / 0.85, 0, 1) : 0;
-        const topical = hasTopics(p.node);
+        const topical = titled(p.node);
         // The section being dived under keeps its focused size while it flies past.
         const nearE = Math.max(near * near * (3 - 2 * near), id === toSec && topical ? dive : 0);
         const focusS = topical ? m.secScale : m.focusScale;
@@ -501,7 +503,14 @@ export function SkyScene({
         const label = labelEls.current.get(id);
         if (label) label.style.opacity = topical ? "1" : clamp(1 - nearE * 1.6, 0, 1).toFixed(3);
         const extra = extraEls.current.get(id);
-        if (extra) extra.style.opacity = nearE.toFixed(3);
+        if (extra) {
+          extra.style.opacity = nearE.toFixed(3);
+          // A link on the cloud only works (and only takes focus) once the cloud is in focus.
+          const live = nearE > 0.6;
+          extra.style.pointerEvents = live ? "auto" : "none";
+          extra.style.visibility = nearE > 0.01 ? "visible" : "hidden";
+          if (extra.inert === live) extra.inert = !live;
+        }
         const art = artEls.current.get(id);
         if (art && topical)
           art.style.transform = `scale(${(TOPIC_ART_FAR + (TOPIC_ART - TOPIC_ART_FAR) * nearE).toFixed(3)})`;
@@ -698,7 +707,7 @@ export function SkyScene({
   }, []);
 
   // The panel opens on a topic, or on a section that has no topics.
-  const open = arrivedKey === focusKey && (!!topic || !hasTopics(focused.node));
+  const open = arrivedKey === focusKey && (!!topic || !titled(focused.node));
   const panelKey = shownKey && parseKey(graph, shownKey) === shownKey ? shownKey : focusKey;
   const [panelSecId, panelTopicId] = panelKey.split("/");
   const panelSec = graph.byId.get(panelSecId)!.node;
@@ -743,11 +752,11 @@ export function SkyScene({
 
         <div className="sky-stage absolute inset-0 z-20">
           {graph.placed.map((p, i) => (
-            <button
+            // A div, not a button: it may hold a real link (Resume's PDF). Clicking it flies
+            // there; keyboard users get the same through the nav and arrow keys.
+            <div
               key={p.node.id}
-              type="button"
-              tabIndex={-1}
-              aria-hidden
+              aria-hidden={p.node.link ? undefined : true}
               data-cloud={p.node.id}
               ref={setRef(cloudEls, p.node.id)}
               onClick={() => go(p.node.id)}
@@ -768,7 +777,12 @@ export function SkyScene({
                       solid
                       fill={0.68}
                       shadow={1.3}
-                      core={sectionCore(p.node.title, hasTopics(p.node), hasTopics(p.node) ? TOPIC_ART_FAR : 1)}
+                      core={sectionCore(
+                        p.node.title,
+                        titled(p.node),
+                        titled(p.node) ? TOPIC_ART_FAR : 1,
+                        (p.node.tagline ? 30 : 0) + (p.node.link ? 40 : 0),
+                      )}
                     />
                   </div>
                 </div>
@@ -782,8 +796,12 @@ export function SkyScene({
                     </span>
                     {p.node.title}
                   </span>
-                  {hasTopics(p.node) ? (
-                    <span ref={setRef(extraEls, p.node.id)} className="mt-1.5 flex flex-col items-center gap-1.5" style={{ opacity: 0 }}>
+                  {titled(p.node) ? (
+                    <span
+                      ref={setRef(extraEls, p.node.id)}
+                      className="mt-1.5 flex flex-col items-center gap-1.5"
+                      style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
+                    >
                       <span className="bg-[#eef0f3] px-1.5 py-0.5 text-[8px] uppercase tracking-wider text-slate-500">
                         {getCity(p.node.city).label}
                       </span>
@@ -791,6 +809,19 @@ export function SkyScene({
                         <span className="bg-white px-1.5 py-0.5 text-[12px] text-slate-700 shadow-[1px_1px_0_rgba(15,40,80,0.2)]">
                           {p.node.tagline}
                         </span>
+                      ) : null}
+                      {p.node.link ? (
+                        <a
+                          href={p.node.link.href}
+                          {...(p.node.link.download
+                            ? { download: p.node.link.download }
+                            : { target: "_blank", rel: "noopener noreferrer" })}
+                          onClick={(ev) => ev.stopPropagation()}
+                          className="mt-1 flex items-center gap-1.5 bg-sky-600 px-3 py-1.5 text-[13px] font-bold text-white shadow-[3px_3px_0_rgba(15,40,80,0.35)] transition hover:-translate-y-0.5 hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                        >
+                          <SkyIcon name={p.node.link.icon ?? "download"} className="h-[15px] w-[15px]" />
+                          {p.node.link.label}
+                        </a>
                       ) : null}
                     </span>
                   ) : p.node.summary ? (
@@ -800,7 +831,7 @@ export function SkyScene({
                   ) : null}
                 </div>
               </div>
-            </button>
+            </div>
           ))}
 
           {/* Topic clouds. Real buttons (focusable while shown): they lead to the content. */}

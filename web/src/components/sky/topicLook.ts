@@ -36,10 +36,11 @@ export function satCoverCore(): [number, number] {
 }
 
 /** Filled middle for a section cloud: icon + title, plus the city chip when it has topics.
+ *  `extraH`: height of anything else under the title (tagline, link button).
  *  `art` is the smallest scale its art is drawn at (the label must fit then too). */
-export function sectionCore(title: string, withCity: boolean, art = 1): [number, number] {
+export function sectionCore(title: string, withCity: boolean, art = 1, extraH = 0): [number, number] {
   const w = 40 + title.length * 20 * 0.667; // 32px icon + 8px gap, 20px title
-  const h = 32 + (withCity ? 26 : 0);
+  const h = 32 + (withCity ? 26 : 0) + extraH;
   return [(w + 24) / (BOX_W * art), (h + 16) / (BOX_H * art)];
 }
 

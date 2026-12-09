@@ -50,7 +50,9 @@ export type CloudNode = {
   city: CityId;            // which city the sky drifts over while this cloud is active
   next?: string[];         // ids of clouds this one links to (workflow edges); omit = linear order
   // With topics, the focused cloud shows just its title, city and tagline, ringed by one small
-  // cloud per topic. Without topics, focusing the cloud opens a panel with `blocks`.
+  // cloud per topic. With `link` (and no topics) it looks the same, with that link on the cloud
+  // instead of small clouds. Otherwise focusing the cloud opens a panel with `blocks`.
   topics?: Topic[];
+  link?: { label: string; href: string; icon?: IconName; download?: string }; // download: save-as file name (downloads instead of opening)
   blocks?: Block[];
 };

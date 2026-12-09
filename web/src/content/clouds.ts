@@ -385,14 +385,11 @@ export const clouds: CloudNode[] = [
     title: "Resume",
     icon: "file",
     city: "collingwood",
-    blocks: [
-      {
-        type: "file",
-        label: "Resume (PDF)",
-        href: `/${downloads.resume.slug}`,
-        filename: downloads.resume.downloadName,
-        sizeLabel: downloads.resume.sizeLabel,
-      },
-    ],
+    link: {
+      label: "Download PDF",
+      href: `/${downloads.resume.slug}`,
+      download: downloads.resume.downloadName,
+      icon: "download",
+    },
   },
 ];
