@@ -88,7 +88,14 @@ export function SkyPanel({
           </span>
         ) : null}
       </header>
-      <div className="sky-well" data-more-up={more.up} data-more-down={more.down}>
+      {/* Layout inline (not only in globals.css) so the well always clips to the panel, even
+          when a dev server serves a stale stylesheet. */}
+      <div
+        className="sky-well"
+        data-more-up={more.up}
+        data-more-down={more.down}
+        style={{ position: "relative", display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0 }}
+      >
         <div ref={scroller} className="sky-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
           <div>{content}</div>
         </div>
