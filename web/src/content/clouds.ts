@@ -319,7 +319,12 @@ export const clouds: CloudNode[] = [
         cover: "/music/ok-computer.jpg",
         blocks: [
           { type: "image", src: "/music/ok-computer.jpg", alt: "OK Computer by Radiohead, album cover", width: 480, height: 480, float: "right", narrow: true },
-          // Your thoughts on the album go here, e.g. { type: "text", text: "..." }
+          {
+            type: "text",
+            text: "An incredible blend of electronic wizardry and human emotion. It's rare enough for a band to have one musical genius; having two is just a gift to humanity. The album feels like a warning about the technological age, and it's only become more relevant today.",
+          },
+          { type: "heading", text: "Favourite songs", level: 3 },
+          { type: "list", items: ["Paranoid Android", "Let Down", "Karma Police", "Electioneering", "Climbing Up the Walls", "No Surprises"] },
         ],
       },
       {
