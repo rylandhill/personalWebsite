@@ -222,7 +222,7 @@ export const clouds: CloudNode[] = [
           {
             type: "list",
             items: [
-              "Owned multi-factor authentication end to end as the sole engineer across 4 repositories (auth server, web app, API and admin tool), letting each school require it for its users, with one-time codes stored in **Redis**",
+              "Owned multi-factor authentication end to end as the sole engineer across 4 repositories (auth server, web app, API and admin tool), letting each school require it for its users",
               "Wrote 17 of the 18 commits on a request-scoped DataLoader layer that batches and de-duplicates calls behind nested **GraphQL** resolvers, getting rid of N+1 queries, backed by 91 tests",
               "Built an event-driven scheduler on **AWS EventBridge** and Lambda for delayed jobs like school-year rollovers, with an idempotent worker so duplicate or stale events do nothing",
               "Reviewed and approved 95 of my teammates' pull requests",
