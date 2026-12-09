@@ -283,7 +283,7 @@ export const clouds: CloudNode[] = [
     title: "Music",
     icon: "music",
     city: "west-vancouver",
-    next: ["contact"],
+    next: ["resume"],
     // One cloud per album: `cover` (square art in public/music/) shows on the small cloud,
     // the panel has the album name and its artist (`subtitle`).
     topics: [
@@ -325,13 +325,11 @@ export const clouds: CloudNode[] = [
     ],
   },
   {
-    id: "contact",
-    title: "Contact",
-    icon: "mail",
+    id: "resume",
+    title: "Resume",
+    icon: "file",
     city: "collingwood",
     blocks: [
-      { type: "heading", text: "Say hello", level: 1 },
-      { type: "heading", text: "Resume", level: 3 },
       {
         type: "file",
         label: "Resume (PDF)",
