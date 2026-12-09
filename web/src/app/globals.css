@@ -571,3 +571,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sky-route { animation: none; }
 }
+
+/* Fly-bys (FlyBys.tsx): two-frame wing beats. */
+.flap-a,
+.flap-b {
+  animation: sky-flap var(--flap, 400ms) steps(1, end) var(--flap-delay, 0ms) infinite;
+}
+.flap-b {
+  animation-name: sky-flap-b;
+}
+@keyframes sky-flap {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes sky-flap-b {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}

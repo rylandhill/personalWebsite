@@ -26,6 +26,7 @@ import { EdgeClouds } from "./EdgeClouds";
 import { HideToggle } from "./HideToggle";
 import { SocialLinks } from "./SocialLinks";
 import { RouteCaption } from "./RouteCaption";
+import { FlyBys } from "./FlyBys";
 import { SAT_ART, SAT_COVER, satCore, satCoverCore, sectionCore, topicSeed } from "./topicLook";
 
 /*
@@ -732,6 +733,9 @@ export function SkyScene({
       <div className="absolute inset-0 z-0">
         <BackdropDriver store={store} />
       </div>
+
+      {/* Over the city, under every cloud; stays in bare mode. */}
+      <FlyBys />
 
       {/* Everything above the city. Hidden (and inert) in bare mode; see HideToggle. */}
       {/* The hide is styled inline (not only via .sky-ui[data-hidden] in globals.css) so it
