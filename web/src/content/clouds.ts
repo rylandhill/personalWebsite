@@ -189,9 +189,11 @@ export const clouds: CloudNode[] = [
     icon: "briefcase",
     city: "waterloo",
     next: ["music"],
-    blocks: [
-      { type: "heading", text: "Experience", level: 1 },
-      { type: "heading", text: "Education", level: 2 },
+    topics: [
+      { id: "vidigami-1", title: "Vidigami Term 1", blocks: [] },
+      { id: "vidigami-2", title: "Vidigami Term 2", blocks: [] },
+      { id: "opslevel", title: "OpsLevel", blocks: [] },
+      { id: "coming-soon", title: "Coming Soon...", blocks: [{ type: "text", text: "Please?" }] },
     ],
   },
   {
