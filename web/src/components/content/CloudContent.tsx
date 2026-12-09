@@ -4,6 +4,7 @@ import { TECH, onBrand } from "@/content/tech";
 import type { Block } from "@/content/types";
 import { Icon } from "./Icon";
 import { RichText, isExternal, safeHref } from "./RichText";
+import { TechRow } from "./TechRow";
 import { VideoEmbed } from "./VideoEmbed";
 
 // Server component. Renders a cloud's Block[] for a light, translucent, blurred panel:
@@ -180,7 +181,7 @@ function TechGrid({ groups }: Of<"tech">) {
       {groups.map((g) => (
         <section key={g.label} aria-label={g.label}>
           <h3 className="mb-2 text-xs font-semibold tracking-wide text-sky-900 uppercase">{g.label}</h3>
-          <ul className="flex flex-wrap gap-2">
+          <TechRow>
             {g.items.map((id) => {
               const t = TECH[id];
               return (
@@ -202,7 +203,7 @@ function TechGrid({ groups }: Of<"tech">) {
                 </li>
               );
             })}
-          </ul>
+          </TechRow>
         </section>
       ))}
     </div>

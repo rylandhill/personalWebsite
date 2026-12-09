@@ -338,8 +338,7 @@ body {
 }
 
 /* The panel's scrolling body: a sunken, bordered well, so it reads as a box with more inside.
-   Fades at whichever edge has more content past it, a "More" cue while there's more below,
-   and an always-visible blocky scrollbar (macOS hides overlay scrollbars otherwise). */
+   Fades at whichever edge has more content past it, and an always-visible blocky scrollbar (macOS hides overlay scrollbars otherwise). */
 .sky-well {
   position: relative;
   display: flex;
@@ -378,40 +377,13 @@ body {
 .sky-well[data-more-down="true"]::after {
   opacity: 1;
 }
-.sky-more {
-  position: absolute;
-  z-index: 1;
-  bottom: 8px;
-  left: 50%;
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 7px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #fff;
-  background: #0284c7;
-  box-shadow: 2px 2px 0 rgba(15, 40, 80, 0.3);
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  animation: sky-more-bob 1.6s ease-in-out infinite;
-}
-.sky-more:hover { background: #0369a1; }
-.sky-well[data-more-down="true"] .sky-more {
-  opacity: 1;
-  pointer-events: auto;
-}
-@keyframes sky-more-bob {
-  0%, 100% { translate: -50% 0; }
-  50% { translate: -50% 3px; }
-}
-.sky-scroll {
-  scrollbar-width: auto;
-  scrollbar-color: #b9c0cb transparent;
+/* Firefox only: in Chrome/Safari the standard properties would override the ::-webkit-scrollbar
+   styles below, and those are what keep the bar visible under macOS overlay scrollbars. */
+@supports not selector(::-webkit-scrollbar) {
+  .sky-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: #b9c0cb #eef0f3;
+  }
 }
 .sky-scroll::-webkit-scrollbar { width: 12px; }
 .sky-scroll::-webkit-scrollbar-track {
@@ -424,9 +396,6 @@ body {
   border-left-width: 4px;
 }
 .sky-scroll::-webkit-scrollbar-thumb:hover { background: #94a0b0; }
-@media (prefers-reduced-motion: reduce) {
-  .sky-more { animation: none; }
-}
 
 /* Focused-cloud panel. Desktop: centred on the big cloud that frames it.
    Mobile: a sheet hanging from the cloud at the top of the screen. */
@@ -529,7 +498,7 @@ body {
   position: absolute;
   bottom: calc(100% + 0.45rem);
   left: 50%;
-  translate: -50% 4px;
+  translate: calc(-50% + var(--nudge, 0px)) 4px;
   padding: 0.2rem 0.5rem;
   border-radius: 0.25rem;
   white-space: nowrap;
@@ -563,7 +532,7 @@ body {
 .tech-tile:focus .tech-label,
 .tech-tile:active .tech-label {
   opacity: 1;
-  translate: -50% 0;
+  translate: calc(-50% + var(--nudge, 0px)) 0;
 }
 /* Touch screens can't hover: show each icon in its brand colour from the start (tap shows the name). */
 @media (hover: none) {

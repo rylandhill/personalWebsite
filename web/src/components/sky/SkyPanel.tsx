@@ -27,7 +27,7 @@ export function SkyPanel({
   open: boolean;
   back?: { label: string; onClick: () => void };
 }) {
-  // Which edges have more content past them: drives the fades and the "more below" cue.
+  // Which edges have more content past them: drives the edge fades.
   const scroller = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ up: false, down: false });
   useEffect(() => {
@@ -99,18 +99,6 @@ export function SkyPanel({
         <div ref={scroller} className="sky-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
           <div>{content}</div>
         </div>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className="sky-more"
-          onClick={() => scroller.current?.scrollBy({ top: scroller.current.clientHeight * 0.8, behavior: "smooth" })}
-        >
-          <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-          More
-        </button>
       </div>
     </section>
   );
