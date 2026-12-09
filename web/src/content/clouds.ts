@@ -258,6 +258,7 @@ export const clouds: CloudNode[] = [
             type: "tech",
             groups: [
               { label: "Languages", items: ["typescript", "javascript", "python", "ruby", "java", "bash", "c", "cpp"] },
+              { label: "AI tools", items: ["claudecode", "cursor", "copilot", "anthropic", "opencode", "mcp", "zed"] },
               { label: "Frontend", items: ["react", "vue", "next", "tailwind", "apollo", "mui", "vite", "capacitor", "pwa"] },
               { label: "Backend", items: ["node", "express", "graphql", "rails", "prisma", "flask", "sidekiq", "temporal"] },
               {
@@ -269,7 +270,6 @@ export const clouds: CloudNode[] = [
                 items: ["aws", "docker", "kubernetes", "flux", "linux", "serverless", "cloudflarepages", "vercel", "datadog", "sentry"],
               },
               { label: "Tools", items: ["git", "github", "gitlab", "bitbucket", "jest", "vitest", "jira", "confluence", "linear"] },
-              { label: "AI", items: ["claudecode", "cursor", "copilot", "zed", "opencode", "mcp"] },
               { label: "Concepts", items: ["api", "microservices", "distributed", "pipelines", "auth", "optimization"] },
             ],
           },

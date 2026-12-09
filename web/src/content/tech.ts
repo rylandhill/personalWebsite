@@ -9,7 +9,7 @@ import {
   siNodedotjs, siOpencode, siOpenjdk, siOpensearch, siOptuna, siPostgresql, siPrisma, siPwa, siPython, siReact,
   siRedis, siRuby, siRubyonrails, siScikitlearn, siSentry, siServerless, siSidekiq, siStreamlit,
   siTailwindcss, siTemporal, siTypescript, siVercel, siVite, siVitest, siVuedotjs, siZedindustries,
-  siApacheparquet,
+  siApacheparquet, siAnthropic,
 } from "simple-icons";
 
 type SimpleIcon = { title: string; path: string; hex: string };
@@ -91,6 +91,7 @@ export const TECH = {
   // AI
   claudecode: brand(siClaude, "Claude Code"),
   cursor: brand(siCursor),
+  anthropic: brand(siAnthropic, "Anthropic API"),
   copilot: brand(siGithubcopilot, "GitHub Copilot"),
   zed: brand(siZedindustries, "Zed"),
   opencode: brand(siOpencode, "opencode"),
