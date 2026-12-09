@@ -354,7 +354,12 @@ export const clouds: CloudNode[] = [
         cover: "/music/is-this-it.jpg",
         blocks: [
           { type: "image", src: "/music/is-this-it.jpg", alt: "Is This It by The Strokes, album cover", width: 480, height: 480, float: "right", narrow: true },
-          // Your thoughts on the album go here, e.g. { type: "text", text: "..." }
+          {
+            type: "text",
+            text: "Energetic, full of youthful exuberance and the idea that you can have anything in the world. The lyrics don't corroborate that, but the feel does. Each song is unique; the album revitalized alt rock, inspired so many artists, and still holds up today. It's the kind of album that makes you want to scream every word, whether you're at home alone crying or in a group with your friends smiling. An amazing introduction to a great band.",
+          },
+          { type: "heading", text: "Favourite songs", level: 3 },
+          { type: "list", items: ["The Modern Age", "Soma", "Someday", "Last Nite", "Hard to Explain"] },
         ],
       },
       {
