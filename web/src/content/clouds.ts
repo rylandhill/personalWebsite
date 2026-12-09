@@ -230,7 +230,26 @@ export const clouds: CloudNode[] = [
           },
         ],
       },
-      { id: "opslevel", title: "OpsLevel", blocks: [] },
+      {
+        id: "opslevel",
+        title: "OpsLevel",
+        blocks: [
+          { type: "tags", tags: ["Ruby on Rails", "Vue", "GraphQL", "Temporal", "LLM evals", "Claude Code"] },
+          {
+            type: "text",
+            text: "This was my first opportunity to work with AI in a production environment, and I ran with it. OpsLevel is a great team which encourages experimentation: I can have a new idea, have Claude generate a mockup, send a demo in Slack and get multiple sources of feedback instantly. At least half of the work I've gotten to take on during my term has come from an idea I had that I got support for, and that has made me excited to start work every single morning. This term has taught me the kind of forward-thinking company I want to work for, and given me the confidence to share my ideas instead of just feeling like an intern there to push the tickets my manager assigns me. I've gotten to experiment with AI evaluations, provide recommendations for product direction, own features end to end and defend my decisions, and I'm very excited about where I end up next.",
+          },
+          {
+            type: "list",
+            items: [
+              "Traced inefficiencies in our AI coding agent with A/B **LLM evals** and updated its system prompt, cutting runtime and cost 31% at equivalent quality",
+              "Architected a **skill registry** that shares and syncs agent skills across repositories, so they're available in all of our agentic workflows",
+              "Brought externally hosted AI agents into OpsLevel's workflows: a **Temporal** workflow step that runs Anthropic Managed Agents, then a driver for OpenAI's hosted agents, on a shared contract that also runs Cursor Cloud Agents",
+              "Use **Claude Code** every day, and hand simple chores off to Cursor cloud agents so I can stay focused on the bigger work",
+            ],
+          },
+        ],
+      },
       {
         id: "tech",
         title: "Tech Stack",
