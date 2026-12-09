@@ -779,7 +779,7 @@ export function SkyScene({
                       shadow={1.3}
                       core={sectionCore(
                         p.node.title,
-                        titled(p.node),
+                        false, // no city chip: the route caption names the city
                         titled(p.node) ? TOPIC_ART_FAR : 1,
                         (p.node.tagline ? 30 : 0) + (p.node.link ? 40 : 0),
                       )}
@@ -802,9 +802,6 @@ export function SkyScene({
                       className="mt-1.5 flex flex-col items-center gap-1.5"
                       style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
                     >
-                      <span className="bg-[#eef0f3] px-1.5 py-0.5 text-[8px] uppercase tracking-wider text-slate-500">
-                        {getCity(p.node.city).label}
-                      </span>
                       {p.node.tagline ? (
                         <span className="bg-white px-1.5 py-0.5 text-[12px] text-slate-700 shadow-[1px_1px_0_rgba(15,40,80,0.2)]">
                           {p.node.tagline}

@@ -386,7 +386,7 @@ export const clouds: CloudNode[] = [
     icon: "file",
     city: "collingwood",
     link: {
-      label: "Resume (PDF)",
+      label: "Resume",
       href: `/${downloads.resume.slug}`,
       icon: "external",
     },

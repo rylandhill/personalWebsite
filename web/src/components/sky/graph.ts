@@ -138,8 +138,10 @@ export function buildGraph(nodes: CloudNode[]): SkyGraph {
     .forEach((l) => {
       const list = layerLists.get(l)!;
       list.forEach((node, lane) => {
-        // A gentle sway so a linear workflow drifts like a path, not a ruler line.
-        const sway = Math.sin(l * 1.7 + 0.4) * 0.28;
+        // The path leans right as it climbs, so the cloud below (the way back) always sits to
+        // the lower left, clear of the route caption in the bottom-right corner; a small sway
+        // keeps it from looking like a ruler line.
+        const sway = l * 0.24 + Math.sin(l * 1.7 + 0.4) * 0.06;
         const p: PlacedNode = {
           node,
           layer: l,
