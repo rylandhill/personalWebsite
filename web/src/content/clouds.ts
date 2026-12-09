@@ -344,7 +344,12 @@ export const clouds: CloudNode[] = [
         cover: "/music/by-the-way.jpg",
         blocks: [
           { type: "image", src: "/music/by-the-way.jpg", alt: "By the Way by Red Hot Chili Peppers, album cover", width: 480, height: 480, float: "right", narrow: true },
-          // Your thoughts on the album go here, e.g. { type: "text", text: "..." }
+          {
+            type: "text",
+            text: "Amazing vocals, incredible instruments. Every member of this band brought their best game, and it really comes through. Minor Thing has probably my favourite guitar riff of all time, and a flawless bridge. Every single song feels like you're being taken by the hand and walked, pulled, dragged along the audio file, and it's such an enjoyable experience to listen to.",
+          },
+          { type: "heading", text: "Favourite songs", level: 3 },
+          { type: "list", items: ["Dosed", "Don't Forget Me", "Can't Stop", "Minor Thing"] },
         ],
       },
     ],
