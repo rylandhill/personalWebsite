@@ -626,8 +626,38 @@ export function SkyScene({
       go(prevId);
     }
   });
-  const onSwipe = useEffectEvent((dir: 1 | -1) => {
-    if (!bare) go(dir === 1 ? nextId : prevId);
+  const onSwipe = useEffectEvent((dir: 1 | -1, vertical = false) => {
+    // Inside a topic, vertical gestures only scroll its content; they never change cloud.
+    if (!bare && !(vertical && topic)) go(dir === 1 ? nextId : prevId);
+  });
+
+  // Wheel / trackpad scrolling moves between the top-level clouds, the same way as the arrow
+  // keys and vertical swipes: scrolling up climbs to the next cloud, down goes back. Inside a
+  // topic it only scrolls the content. Over a panel that can still scroll that way, the panel
+  // scrolls instead. One gesture = one hop: a trackpad's inertia tail can't skip clouds.
+  const wheel = useRef({ acc: 0, last: 0, lockUntil: 0 });
+  const onWheel = useEffectEvent((ev: WheelEvent) => {
+    if (bare || topic || ev.ctrlKey) return; // ctrl+wheel is pinch-zoom
+    const w = wheel.current;
+    const now = performance.now();
+    const quiet = now - w.last;
+    w.last = now;
+    let dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1);
+    if (Math.abs(ev.deltaX) > Math.abs(dy)) dy = 0;
+    const scroller = (ev.target as HTMLElement | null)?.closest?.<HTMLElement>(".sky-scroll");
+    if (scroller && dy !== 0) {
+      const canScroll = dy < 0 ? scroller.scrollTop > 1 : scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
+      if (canScroll) return void (w.acc = 0);
+    }
+    // Locked for a beat after a hop, and for as long as the same gesture keeps streaming.
+    if (now < w.lockUntil || (w.lockUntil > 0 && quiet < 180)) return;
+    if (quiet > 250) w.acc = 0;
+    w.acc += dy;
+    if (Math.abs(w.acc) < 50) return;
+    const dir = w.acc < 0 ? 1 : -1;
+    w.acc = 0;
+    w.lockUntil = now + 700;
+    go(dir === 1 ? nextId : prevId);
   });
 
   useEffect(() => {
@@ -651,13 +681,16 @@ export function SkyScene({
       // Horizontal anywhere: left = next. Vertical outside the panel: drag the sky down to
       // pull the next cloud (above) into view, like the wind.
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx < 0 ? 1 : -1);
-      else if (!inPanel && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) onSwipe(dy > 0 ? 1 : -1);
+      else if (!inPanel && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) onSwipe(dy > 0 ? 1 : -1, true);
     };
+    const wh = (ev: WheelEvent) => onWheel(ev);
     window.addEventListener("keydown", kd);
+    window.addEventListener("wheel", wh, { passive: true });
     window.addEventListener("touchstart", ts, { passive: true });
     window.addEventListener("touchend", te, { passive: true });
     return () => {
       window.removeEventListener("keydown", kd);
+      window.removeEventListener("wheel", wh);
       window.removeEventListener("touchstart", ts);
       window.removeEventListener("touchend", te);
     };

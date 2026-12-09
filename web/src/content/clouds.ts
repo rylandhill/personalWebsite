@@ -282,6 +282,7 @@ export const clouds: CloudNode[] = [
     id: "music",
     title: "Music",
     icon: "music",
+    tagline: "I can't make music, I just consume it. Sorry!",
     city: "west-vancouver",
     next: ["resume"],
     // One cloud per album: `cover` (square art in public/music/) shows on the small cloud,
