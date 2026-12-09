@@ -62,7 +62,7 @@ export const clouds: CloudNode[] = [
           { type: "tags", tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Minecraft", "Vercel"] },
           {
             type: "image",
-            src: "/projects/website-home.jpg",
+            src: "/projects/website-home-v2.jpg",
             alt: "This site's home screen: the Ryland Hill cloud with Bio and Hobbies clouds, over Minecraft footage of Carmel, Indiana",
             width: 1400,
             height: 875,
