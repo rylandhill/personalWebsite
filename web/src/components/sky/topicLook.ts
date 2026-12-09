@@ -27,6 +27,14 @@ export function satCore(title: string): [number, number] {
   return [(w + 28) / (BOX_W * SAT_ART), (lines * SAT_LINE + 14) / (BOX_H * SAT_ART)];
 }
 
+/** Cover art shown on a topic cloud instead of its title (px, square). */
+export const SAT_COVER = 150;
+
+/** Filled middle for a topic cloud showing cover art instead of a label. */
+export function satCoverCore(): [number, number] {
+  return [(SAT_COVER + 30) / (BOX_W * SAT_ART), (SAT_COVER + 26) / (BOX_H * SAT_ART)];
+}
+
 /** Filled middle for a section cloud: icon + title, plus the city chip when it has topics.
  *  `art` is the smallest scale its art is drawn at (the label must fit then too). */
 export function sectionCore(title: string, withCity: boolean, art = 1): [number, number] {

@@ -284,15 +284,43 @@ export const clouds: CloudNode[] = [
     icon: "music",
     city: "west-vancouver",
     next: ["contact"],
-    blocks: [
-      { type: "heading", text: "Favourite albums", level: 1 },
-      // One entry per album. Put square cover art in public/music/ and point `cover` at it.
-      // `why` is the short bit about the album; `href` (optional) links the title out.
+    // One cloud per album: `cover` (square art in public/music/) shows on the small cloud,
+    // the panel has the album name and its artist (`subtitle`).
+    topics: [
       {
-        type: "albums",
-        albums: [
-          // { title: "Album", artist: "Artist", year: 2016, cover: "/music/album.jpg", why: "Why I love it." },
-        ],
+        id: "faces",
+        title: "Faces",
+        subtitle: "Mac Miller",
+        cover: "/music/faces.jpg",
+        blocks: [{ type: "image", src: "/music/faces.jpg", alt: "Faces by Mac Miller, album cover", width: 480, height: 480, narrow: true }],
+      },
+      {
+        id: "wish-you-were-here",
+        title: "Wish You Were Here",
+        subtitle: "Pink Floyd",
+        cover: "/music/wish-you-were-here.jpg",
+        blocks: [{ type: "image", src: "/music/wish-you-were-here.jpg", alt: "Wish You Were Here by Pink Floyd, album cover", width: 480, height: 480, narrow: true }],
+      },
+      {
+        id: "ok-computer",
+        title: "OK Computer",
+        subtitle: "Radiohead",
+        cover: "/music/ok-computer.jpg",
+        blocks: [{ type: "image", src: "/music/ok-computer.jpg", alt: "OK Computer by Radiohead, album cover", width: 480, height: 480, narrow: true }],
+      },
+      {
+        id: "how-to-friend-love-freefall",
+        title: "How to: Friend, Love, Freefall",
+        subtitle: "Rainbow Kitten Surprise",
+        cover: "/music/how-to-friend-love-freefall.jpg",
+        blocks: [{ type: "image", src: "/music/how-to-friend-love-freefall.jpg", alt: "How to: Friend, Love, Freefall by Rainbow Kitten Surprise, album cover", width: 480, height: 480, narrow: true }],
+      },
+      {
+        id: "by-the-way",
+        title: "By the Way",
+        subtitle: "Red Hot Chili Peppers",
+        cover: "/music/by-the-way.jpg",
+        blocks: [{ type: "image", src: "/music/by-the-way.jpg", alt: "By the Way by Red Hot Chili Peppers, album cover", width: 480, height: 480, narrow: true }],
       },
     ],
   },

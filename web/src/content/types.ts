@@ -35,6 +35,8 @@ export type Topic = {
   title: string;           // label shown on the small cloud and as the panel title
   icon?: IconName;
   shape?: number;          // pick a different cloud outline (any number; preview at /dev/clouds)
+  cover?: string;          // square image (path under public/) shown on the small cloud instead of the title
+  subtitle?: string;       // line under the panel title, e.g. an album's artist
   blocks: Block[];
 };
 

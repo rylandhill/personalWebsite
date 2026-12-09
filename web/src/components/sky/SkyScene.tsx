@@ -24,7 +24,7 @@ import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
 import { EdgeClouds } from "./EdgeClouds";
 import { HideToggle } from "./HideToggle";
-import { SAT_ART, satCore, sectionCore, topicSeed } from "./topicLook";
+import { SAT_ART, SAT_COVER, satCore, satCoverCore, sectionCore, topicSeed } from "./topicLook";
 
 /*
  * How the sky works
@@ -777,7 +777,7 @@ export function SkyScene({
                   key={key}
                   type="button"
                   tabIndex={-1}
-                  aria-label={`${t.title} (${p.node.nav ?? p.node.title})`}
+                  aria-label={`${t.title}${t.subtitle ? `, ${t.subtitle}` : ""} (${p.node.nav ?? p.node.title})`}
                   ref={setRef(satEls, key)}
                   onClick={(ev) => {
                     // A mouse/touch click (detail > 0) shouldn't leave focus here: pressing
@@ -802,7 +802,7 @@ export function SkyScene({
                           solid
                           fill={0.68}
                           shadow={1.1}
-                          core={satCore(t.title)}
+                          core={t.cover ? satCoverCore() : satCore(t.title)}
                         />
                       </div>
                     </div>
@@ -810,12 +810,28 @@ export function SkyScene({
                       ref={setRef(satLabelEls, key)}
                       className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-center gap-3 text-center text-[30px] leading-tight font-bold text-balance text-slate-800"
                     >
-                      {t.icon ? (
-                        <span className="flex h-11 w-11 items-center justify-center bg-sky-600 text-white shadow-[3px_3px_0_rgba(15,40,80,0.35)]">
-                          <SkyIcon name={t.icon} className="h-6 w-6" />
-                        </span>
-                      ) : null}
-                      {t.title}
+                      {t.cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- small square art, any size
+                        <img
+                          src={t.cover}
+                          alt=""
+                          width={SAT_COVER}
+                          height={SAT_COVER}
+                          decoding="async"
+                          draggable={false}
+                          className="block shadow-[4px_4px_0_rgba(15,40,80,0.3)] transition-transform duration-200 group-hover:-translate-y-1"
+                          style={{ width: SAT_COVER, height: SAT_COVER }}
+                        />
+                      ) : (
+                        <>
+                          {t.icon ? (
+                            <span className="flex h-11 w-11 items-center justify-center bg-sky-600 text-white shadow-[3px_3px_0_rgba(15,40,80,0.35)]">
+                              <SkyIcon name={t.icon} className="h-6 w-6" />
+                            </span>
+                          ) : null}
+                          {t.title}
+                        </>
+                      )}
                     </div>
                   </div>
                 </button>
@@ -838,7 +854,7 @@ export function SkyScene({
         <SkyPanel
           title={panelTopic?.title ?? panelSec.title}
           icon={panelTopic ? panelTopic.icon : panelSec.icon}
-          summary={panelTopic ? undefined : panelSec.summary}
+          summary={panelTopic ? panelTopic.subtitle : panelSec.summary}
           cityLabel={panelTopic ? undefined : getCity(panelSec.city).label}
           content={contents[panelKey]}
           open={open}
