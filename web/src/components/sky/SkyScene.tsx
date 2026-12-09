@@ -24,6 +24,7 @@ import { SkyPanel } from "./SkyPanel";
 import { SkyNav } from "./SkyNav";
 import { EdgeClouds } from "./EdgeClouds";
 import { HideToggle } from "./HideToggle";
+import { SocialLinks } from "./SocialLinks";
 import { SAT_ART, SAT_COVER, satCore, satCoverCore, sectionCore, topicSeed } from "./topicLook";
 
 /*
@@ -871,6 +872,8 @@ export function SkyScene({
       <FootageCredit />
 
       <HideToggle hidden={bare} onToggle={() => setBare((b) => !b)} />
+
+      <SocialLinks hidden={bare} />
     </div>
   );
 }
