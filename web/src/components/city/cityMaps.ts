@@ -28,6 +28,7 @@ const CITIES: Record<CityId, CityMap> = {
   toronto: {
     id: "toronto",
     label: "Toronto, ON",
+    route: "Toronto, Ontario, from Bathurst & Queen to Broadview & Queen",
     kind: "urban",
     land: "#7d8078",
     road: "#5b5d5f",
@@ -39,6 +40,7 @@ const CITIES: Record<CityId, CityMap> = {
   "west-vancouver": {
     id: "west-vancouver",
     label: "West Vancouver, BC",
+    route: "West Vancouver, British Columbia, from Lions Gate Bridge to 26th & Marine",
     kind: "urban",
     land: "#6f8a5a",
     road: "#5f6264",
@@ -50,6 +52,7 @@ const CITIES: Record<CityId, CityMap> = {
   waterloo: {
     id: "waterloo",
     label: "Waterloo, ON",
+    route: "Waterloo, Ontario, from Westmount & Columbia to King & University",
     kind: "suburban",
     land: "#78a453",
     road: "#6c6c6a",
@@ -71,6 +74,7 @@ const CITIES: Record<CityId, CityMap> = {
   collingwood: {
     id: "collingwood",
     label: "Collingwood, ON",
+    route: "Collingwood, Ontario, from Lockhart & Hurontario to Georgian Bay",
     kind: "rural",
     land: "#6f9e4c",
     road: "#7a7468",

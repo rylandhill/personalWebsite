@@ -38,9 +38,9 @@ body {
   .sky-root:has(.sky-credit) {
     --sky-foot: 44px;
   }
-  /* The route caption can wrap to three lines beside the buttons. */
+  /* The route caption gets its own row above the buttons (up to two lines). */
   .sky-root:has(.sky-route) {
-    --sky-foot: 58px;
+    --sky-foot: 84px;
   }
 }
 /* Credits: a small "i" button with a popover. */
@@ -548,15 +548,18 @@ body {
   .tech-tile:hover .tech-icon, .tech-tile:focus .tech-icon, .tech-tile:active .tech-icon { scale: none; }
 }
 
-/* Footage route caption (RouteCaption). Small on phones, where it shares the bottom row with
-   the corner buttons; it fades in whenever the city changes. */
+/* Footage route caption (RouteCaption): bottom right; on phones, in a row of its own above the
+   corner buttons. It fades in whenever the city changes. */
 .sky-route {
-  font-size: 9.5px;
-  max-width: calc(100vw - 236px);
+  right: 12px;
+  bottom: 52px;
+  max-width: calc(100vw - 24px);
+  font-size: 10px;
   animation: sky-route-in 0.6s ease both;
 }
 @media (min-width: 640px) {
   .sky-route {
+    bottom: 12px;
     font-size: 12px;
     max-width: 46vw;
   }

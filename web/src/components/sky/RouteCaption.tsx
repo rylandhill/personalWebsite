@@ -12,8 +12,6 @@ export function RouteCaption({ city }: { city: CityId }) {
       key={city}
       className="sky-route pointer-events-none fixed z-[55] text-right"
       style={{
-        right: 12,
-        bottom: 12,
         padding: "5px 9px",
         borderRadius: 6,
         background: "rgba(24, 30, 40, 0.58)",
