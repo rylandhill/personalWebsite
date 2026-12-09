@@ -13,6 +13,8 @@ type Kind = "urban" | "suburban" | "rural";
 export type CityMap = {
   id: CityId;
   label: string;
+  /** Where the footage flies, shown in the bottom-right corner (omit to show nothing). */
+  route?: string;
   kind: Kind;
   land: string;
   road: string;
@@ -58,6 +60,7 @@ const CITIES: Record<CityId, CityMap> = {
   carmel: {
     id: "carmel",
     label: "Carmel, IN",
+    route: "Carmel, Indiana, from Main & Keystone to 131st & Shelborne",
     kind: "suburban",
     land: "#83ad5a",
     road: "#727270",
