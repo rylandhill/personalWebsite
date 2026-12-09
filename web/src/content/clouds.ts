@@ -294,7 +294,12 @@ export const clouds: CloudNode[] = [
         cover: "/music/faces.jpg",
         blocks: [
           { type: "image", src: "/music/faces.jpg", alt: "Faces by Mac Miller, album cover", width: 480, height: 480, float: "right", narrow: true },
-          // Your thoughts on the album go here, e.g. { type: "text", text: "..." }
+          {
+            type: "text",
+            text: "A dark masterpiece, and the most impressively honest portrayal of a man struggling with his own thoughts. Many of the songs on this album feel full of life and energy, but the lyrics tell the story of a man who is struggling to find his place. I have a tattoo of the boy and bear from the right side of the album cover; to me it's a reminder to be myself, and to not mask my metaphorical face. It's a trippy, eccentric, creative album, and in Mac's words: “I was not on planet earth when I made Faces. Nowhere close.”",
+          },
+          { type: "heading", text: "Favourite songs", level: 3 },
+          { type: "list", items: ["Here We Go", "Polo Jeans", "Funeral", "Diablo", "Colors and Shapes", "New Faces v2"] },
         ],
       },
       {
