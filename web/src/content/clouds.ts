@@ -244,7 +244,7 @@ export const clouds: CloudNode[] = [
             items: [
               "Traced inefficiencies in our AI coding agent with A/B **LLM evals** and updated its system prompt, cutting runtime and cost 31% at equivalent quality",
               "Architected a **skill registry** that shares and syncs agent skills across repositories, so they're available in all of our agentic workflows",
-              "Brought externally hosted AI agents into OpsLevel's workflows: a **Temporal** workflow step that runs Anthropic Managed Agents, then a driver for OpenAI's hosted agents, on a shared contract that also runs Cursor Cloud Agents",
+              "Built a **Temporal** workflow step that runs external AI agents from Anthropic, OpenAI and Cursor right inside OpsLevel's workflows",
               "Use **Claude Code** every day, and hand simple chores off to Cursor cloud agents so I can stay focused on the bigger work",
             ],
           },
