@@ -40,7 +40,7 @@ const CITIES: Record<CityId, CityMap> = {
   "west-vancouver": {
     id: "west-vancouver",
     label: "West Vancouver, BC",
-    route: "West Vancouver, British Columbia, from Lions Gate Bridge to 26th & Marine",
+    route: "West Vancouver, British Columbia, from 26th & Marine to Lions Gate Bridge",
     kind: "urban",
     land: "#6f8a5a",
     road: "#5f6264",
@@ -74,7 +74,7 @@ const CITIES: Record<CityId, CityMap> = {
   collingwood: {
     id: "collingwood",
     label: "Collingwood, ON",
-    route: "Collingwood, Ontario, from Lockhart & Hurontario to Georgian Bay",
+    route: "Collingwood, Ontario, from Georgian Bay to Lockhart & Hurontario",
     kind: "rural",
     land: "#6f9e4c",
     road: "#7a7468",
