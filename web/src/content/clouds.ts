@@ -75,7 +75,7 @@ export const clouds: CloudNode[] = [
           {
             type: "list",
             items: [
-              "Each city is generated from real OpenStreetMap data with **Arnis**, then explored in Minecraft Java with Fabric mods: Sodium for performance, Iris for shaders and Distant Horizons so the view stretches out to the horizon",
+              "Each city is generated from real OpenStreetMap data with **Arnis**, then explored in Minecraft Java with Fabric mods: Sodium for performance and Distant Horizons so the view stretches out to the horizon",
               "The footage is a top-down flyover driven by a small datapack, recorded with **Flashback** and encoded with ffmpeg into seamless looping AV1 and H.264 videos",
               "The site itself is **Next.js** and React with TypeScript and Tailwind CSS. The clouds are drawn in code and the camera is a hand-rolled animation loop, no animation libraries",
               "Deployed on **Vercel**",
