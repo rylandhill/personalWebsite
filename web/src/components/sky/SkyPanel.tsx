@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { IconName } from "@/content/types";
 import { SkyIcon } from "./icons";
 
@@ -27,6 +27,28 @@ export function SkyPanel({
   open: boolean;
   back?: { label: string; onClick: () => void };
 }) {
+  // Which edges have more content past them: drives the fades and the "more below" cue.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ up: false, down: false });
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const update = () => {
+      const up = el.scrollTop > 2;
+      const down = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+      setMore((m) => (m.up === up && m.down === down ? m : { up, down }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, [content, open]);
+
   return (
     <section
       aria-labelledby="sky-panel-title"
@@ -66,8 +88,22 @@ export function SkyPanel({
           </span>
         ) : null}
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 sm:px-8">
-        {content}
+      <div className="sky-well" data-more-up={more.up} data-more-down={more.down}>
+        <div ref={scroller} className="sky-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
+          <div>{content}</div>
+        </div>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sky-more"
+          onClick={() => scroller.current?.scrollBy({ top: scroller.current.clientHeight * 0.8, behavior: "smooth" })}
+        >
+          <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+          More
+        </button>
       </div>
     </section>
   );
