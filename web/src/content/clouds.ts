@@ -190,7 +190,26 @@ export const clouds: CloudNode[] = [
     city: "waterloo",
     next: ["music"],
     topics: [
-      { id: "vidigami-1", title: "Vidigami Term 1", blocks: [] },
+      {
+        id: "vidigami-1",
+        title: "Vidigami Term 1",
+        blocks: [
+          { type: "tags", tags: ["React", "Apollo", "GraphQL", "AWS Lambda", "OpenSearch", "PostgreSQL"] },
+          {
+            type: "text",
+            text: "My first ever co-op, and hoo was I scared. I couldn't have gotten luckier though: I got to work with such a great team, with regular feedback from senior engineers who carried me from bumbling intern to less bumbling intern. I got great experience in how a software company works, how to work as a team, and of course how to create and architect software. I shipped features that I got to see used by customers almost instantly, contributed to product decisions, and was thrown into the deep end and kept treading more times than I can count.",
+          },
+          {
+            type: "list",
+            items: [
+              "Rebuilt pagination for the media gallery in **React** and Apollo as one shared component, replacing copies of the same logic across 8+ gallery views, with pages you can link to directly and no more over-fetching on infinite scroll",
+              "Built a weekly **AWS Lambda** ETL pipeline that pulls around 30 customer health metrics per school from PostgreSQL, MongoDB and Matomo into Vitally, across 370+ organizations",
+              "Built a custom **OpenSearch** endpoint with typo-tolerant, weighted matching, so parents and staff can find photos by caption, title, people or keywords",
+              "Led the permissions refactor, moving the access checks copied across 39 PostgreSQL functions and about 38 model wrappers into one **GraphQL** schema directive, backed by a Redis cache",
+            ],
+          },
+        ],
+      },
       { id: "vidigami-2", title: "Vidigami Term 2", blocks: [] },
       { id: "opslevel", title: "OpsLevel", blocks: [] },
       { id: "coming-soon", title: "Coming Soon...", blocks: [{ type: "text", text: "Please?" }] },
