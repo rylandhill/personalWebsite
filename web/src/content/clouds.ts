@@ -100,7 +100,7 @@ export const clouds: CloudNode[] = [
           },
           {
             type: "text",
-            text: "This one's personal. It's the least technically complex thing here, but it's the one with the best shot at actually making a difference. Nunki is made for people who are struggling, whether that's sleeping rough or just getting by: it shows where to find a shelter, a meal or a washroom nearby, and it keeps working without a data plan.",
+            text: "This one's personal to me. It's the least technically complex thing here, but it's the one with the best shot at actually making a difference. Nunki is made for people who are struggling, whether they have nowhere to go or just barely getting by: it shows where to find a shelter, a meal or a washroom nearby, and it keeps working without a data plan.",
           },
           {
             type: "list",
